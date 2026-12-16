@@ -1,6 +1,8 @@
 # 보안 개발 가이드 · 웹, API, AI
 
-v1.6 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+v1.7 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+
+v1.7에서는 §2에 관리자가 계정을 발급하는 서비스 조건, §4에 외부 IdP(SSO)에 인증을 맡길 때의 판정, §6에 권한 부여 기능의 권한 상승 방지와 외부 시스템 호출 전 상태 선점, §14에 직접 넣은 라이브러리 목록 관리를 추가하고, §15의 개발용 우회 항목을 구체화했다.
 
 v1.6에서는 §2에 배포 환경·테넌트 격리·AI 코딩 방식에 따라 검증 대상을 고르는 예시를 추가했다.
 
@@ -82,6 +84,7 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 | 사내 서버나 고객사 장비에 설치하는 온프레미스 (§6·14·15) | 사내망 사용자, 원격 유지보수 계정, 패치와 백업 복원을 맡은 주체 | 일반 사내 계정으로 관리자 작업이 거부되는지 확인한다. 설치된 버전을 기준으로 누가 패치를 적용하고 복원 결과를 확인하는지 기록한다. |
 | 외부 통신이 제한된 개발망·운영망 (§14·15) | 업데이트 반입 경로와 의존성 검사에 쓰는 취약점 데이터 | 반입한 패키지를 승인된 배포본과 대조한다. 오프라인 검사 결과에는 데이터 기준일을 적고, 외부 조회가 필요한 항목은 확인할 때까지 미확인으로 남긴다. |
 | 여러 고객사가 데이터 저장소나 운영 도구를 공유하는 서비스 (§6·11·15) | 고객별 접근 범위, 내보내기 작업, 백업 복원 대상 | 가상 고객 A·B를 만들어 A의 내보내기에 B의 행이 없는지 확인한다. 고객별 설치라도 복원 도구를 공유하면 격리된 시험 환경에서 A 담당자가 B를 복원 대상으로 지정할 수 없는지 확인한다. |
+| 가입 없이 관리자가 계정을 발급하는 서비스(§4·6·8·13) | 사용자 개인정보와 접속기록, 위임 관리자의 관리 범위, 외부 IdP·메일·메신저 연동 | 발급한 계정의 사용자도 정보주체이므로 §8의 처리방침·접속기록 항목을 함께 본다. 위임 관리자 계정으로 범위 밖 사용자의 역할 변경이 거부되는지 확인한다. 인증을 외부 IdP에 맡겼다면 §4에서 IdP가 맡는 항목과 앱이 맡는 항목을 나눠 적는다. |
 | AI가 코드를 작성·수정하는 개발 방식(바이브코딩, §7·16.4) | 모델에 전달하는 파일·로그, 에이전트의 명령 실행 권한, 배포 자격증명 | 테스트용 표식과 가상 데이터로 도구에 전달되는 범위를 확인한다. 개발용 계정에서 운영 자격증명을 읽거나 운영 배포를 실행할 수 없는지 유효 권한을 확인하고 생성된 변경은 일반 변경과 같은 테스트·리뷰를 거친다. |
 
 예를 들어 고객사 내부망에 설치할 서비스를 외부 AI 코딩 도구로 개발한다면, 설치 후 서비스의 통신 경로와 개발 중 도구로 전송되는 자료를 따로 기록한다. 배포 환경의 데이터가 테스트 로그나 오류 보고서를 통해 개발 환경으로 이동하는지도 확인한다.
@@ -134,6 +137,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 
 ## 4. 인증 (로그인)
 
+> 로그인을 외부 IdP(기업 SSO, 소셜 로그인)에 맡기면 비밀번호 저장·시도 횟수 제한·MFA 같은 항목은 IdP가 맡는다. 이때는 해당 없음으로 끝내지 말고 "IdP에서 충족"과 확인한 근거(정책 문서, 담당자)를 적는다. 앱 쪽에서는 아래 OIDC 검증, 필요한 인증 강도 확인, 운영에서 자체 로그인 차단(§15)을 점검한다.
+
 - [ ] **[필수]** 신규 서비스는 Argon2id를 우선하고 불가하면 scrypt를 검토한다. bcrypt는 레거시 호환용으로 두고 이전 계획을 세운다.  
   **판단 근거** 저장소 유출 시 대량 대입 비용을 높인다. · [Password_Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 - [ ] **[필수]** 로그인 시도 횟수 제한 (계정별 + IP별). 예: 5회 실패 시 점점 길어지는 대기.  
@@ -152,6 +157,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 재설정 링크가 반복 사용되면 새 비밀번호도 보호하지 못한다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [ ] **[필수]** 기본 계정·기본 비밀번호를 남겨 두지 않는다.  
   **판단 근거** 공통 초기 자격증명이 남으면 인증이 무력화된다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [ ] **[필수]** 인증을 IdP에 맡겼는데 특정 기능(관리자, 승인, 대량 내보내기)에 MFA 같은 인증 강도가 필요하면, IdP가 돌려준 정보(OIDC `acr`·`amr`, 인증 시각)로 앱이 직접 확인한다.  
+  **판단 근거** IdP 정책이 바뀌거나 예외 계정이 생겨도 앱은 알아차리지 못한다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (6.8.4)
 - [ ] **[권장]** 비밀번호·PIN이 입력 중에 노출돼도 그것만으로는 통하지 않게 한다. 결제·출입·관리자 기능은 2단계 인증이나 패스키·생체 인증을 함께 쓰고, 앱의 민감 입력 화면은 화면 녹화·캡처를 막는다(Android `FLAG_SECURE` 등). 눌린 키를 크게 강조하는 효과와 키마다 다른 소리를 줄인다. 무작위 배열 키패드는 입력 속도와 접근성 비용을 따져 선택한다.  
   **판단 근거** 손으로 가린 키패드 입력 영상으로 5자리 PIN의 30%를 3번 안에 맞혔고(USENIX Security 2022), 입력 직후 열화상으로 비밀번호의 86%를 맞혔다(Glasgow 대학, 2022). 범용 AI가 영상·소리를 직접 분석하면서 이런 시도의 비용이 낮아지고 있다. · [Hand Me Your PIN!](https://www.usenix.org/conference/usenixsecurity22/presentation/cardaioli) · [ThermoSecure](https://www.gla.ac.uk/news/archiveofnews/2022/october/headline_885914_en.html)
 
@@ -203,6 +210,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   ```
 - [ ] **[필수]** 관리자 API는 경로를 숨기는 것으로 보호하지 않는다. 미들웨어로 권한을 확인한다.  
   **판단 근거** 관리 주소가 알려져도 일반 사용자의 접근을 차단해야 한다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [ ] **[필수]** 역할·권한을 부여하는 기능도 권한 확인 대상이다. 위임 관리자(하위·고객사 관리자)가 자기보다 높은 역할을 주거나, 맡은 범위 밖 사용자·조직을 바꾸거나, 마지막 최고 관리자를 없애지 못하게 한다. 역할이 바뀌면 기존 세션·토큰에 바로 반영한다.  
+  **판단 근거** 권한 부여 기능이 위임 관리자에게 열리면 스스로 최고 권한을 얻는 경로가 되고, 토큰에 남은 이전 권한은 만료까지 유효하다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.2.1·8.3.2)
 - [ ] **[필수]** 목록·검색·내보내기·통계 API도 권한 확인 대상이다 (단건 조회만 막고 목록에서 새는 경우가 많음).  
   **판단 근거** 단건 권한 검사만으로는 대량 조회 경로가 보호되지 않는다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [ ] **[권장]** 권한 확인은 한곳(미들웨어·정책 함수)에 모으고, 라우트마다 직접 쓰지 않는다.  
@@ -211,6 +220,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 순차 탐색을 어렵게 하지만 유출된 ID에는 효과가 없다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [ ] **[필수]** 상태 변경(결제, 승인, 삭제)은 현재 상태를 확인하고 원자적으로 처리한다 (경쟁 조건 방지: `UPDATE ... WHERE status = 'pending'` 후 변경된 행 수 확인).  
   **판단 근거** 동시 승인·차감이 중복되면 사후 복구가 어렵다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [ ] **[필수]** 상태를 확인한 뒤 외부 시스템을 호출하는 작업(승인 요청, 결제 요청, 발송)은 호출 **전에** 행 잠금이나 상태 선점(`UPDATE ... SET status = 'sending' WHERE status = 'draft'`)으로 한 요청만 진행시키고, 외부에서 받은 문서·거래 ID에는 유일 제약을 둔다. 화면의 버튼 잠금만으로 막지 않는다.  
+  **판단 근거** 확인과 외부 호출 사이에 같은 요청이 겹치면 외부 시스템에 두 건이 남고, 되돌릴 수 있는지는 외부 시스템에 달린다. · [Transaction_Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.4.2·2.3.3)
 - [ ] **[필수]** 다른 사용자·조직과 권한 회수 계정으로 거부를 검증한다. 정책상 403 또는 404와 함께 데이터·이벤트 무변경도 확인한다.  
   **판단 근거** 오류 응답 뒤에도 저장이나 발송이 일어날 수 있다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 
@@ -440,6 +451,8 @@ X-Frame-Options: DENY
   **판단 근거** 같은 소스에서 검토하지 않은 의존성이 설치될 수 있다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** 정기적으로 취약점 검사: `npm audit`, `pip-audit`, GitHub Dependabot, Snyk, OSV-Scanner.  
   **판단 근거** 배포 뒤 새로 공개되는 취약점도 추적해야 한다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
+- [ ] **[권장]** 패키지 관리자를 거치지 않고 직접 넣은 라이브러리(`libs/*.jar`, 복사한 JS·DLL, 공급사 SDK)는 의존성 검사에 잡히지 않는다. 이름·버전·출처·담당자를 구성 목록(SBOM)에 따로 적고, 공급사 보안 공지를 확인할 사람을 정한다.  
+  **판단 근거** 잠금 파일 기반 검사가 0건이어도 이 파일들은 검사 대상에 없었을 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.1.2) · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** 새 패키지를 넣기 전 확인: 이름 오타(타이포스쿼팅), 다운로드 수, 유지보수 상태, 최근 소유자 변경, 설치 스크립트(`postinstall`).  
   **판단 근거** 패키지는 빌드 중에도 코드를 실행할 수 있다. 다운로드 수는 신뢰의 증명이 아니다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[권장]** 의존성 수를 줄인다. 10줄짜리 기능 때문에 패키지를 추가하지 않는다.  
@@ -458,8 +471,8 @@ X-Frame-Options: DENY
 ## 15. 인프라·배포 (Cloudflare 등)
 
 ### 공통
-- [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인).  
-  **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인). 아이디만으로 로그인·테스트 계정 전환 같은 개발용 로그인은 화면에서 숨기는 것으로 끝내지 말고, 운영 프로필이면 설정값과 관계없이 **서버가** 거부하는지 확인한다.  
+  **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있고, 운영 설정 실수 하나로 다른 사람으로 로그인할 수 있게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.2·15.2.3)
 - [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
   **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
 - [ ] **[필수]** DB·Redis·관리 도구 포트를 인터넷에 열지 않는다.  

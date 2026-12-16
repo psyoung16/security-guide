@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.6.md` §3 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.7.md` §3 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 3. 입력 검증과 인젝션
 

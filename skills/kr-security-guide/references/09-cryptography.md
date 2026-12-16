@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.6.md` §9 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.7.md` §9 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 9. 암호화
 
