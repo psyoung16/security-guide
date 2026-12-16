@@ -25,7 +25,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 ### 2. 배포 전 점검 (저장소 전체 감사)
 1. `references/17-predeploy-checklist.md`의 확인표를 기준으로 삼는다. 항목마다 관련 섹션 파일에서 세부 기준을 확인한다. OWASP 위험별로 정리해야 하면 `references/19-standards-owasp-web-api.md`(웹·API)와 `references/16-ai-automation.md` §16.7(LLM·에이전트)의 합격 기준을 쓴다.
 2. 각 항목을 **실제 코드·설정에서 근거를 찾아** 판정한다. 추측으로 ✅를 주지 않는다. 가능하면 실행해서 확인한다(헤더 응답, 권한 우회 요청 등).
-3. 결과는 `templates/audit-report.md` 양식으로 작성한다: ✅ 적용 / ⚠️ 부분 / ❌ 미적용 / ➖ 해당 없음(사유 필수), 항목별 근거(파일:줄 또는 실험 결과), 배포 전 반드시 고칠 것 우선순위.
+3. 결과는 `templates/audit-report.md`의 상태와 증빙 규칙으로 작성한다. 대상 릴리스·커밋의 근거를 확인하고, 부분 적용과 미확인을 별도로 집계한다.
 4. 해당 없음과 예외는 조건과 사유를 남긴다 (`00-overview.md` 규칙).
 
 ### 3. 사고 대응 (유출·침해 발생)
@@ -49,7 +49,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 ## 섹션 지도
 
 <!-- sections:start (scripts/split.py가 갱신) -->
-기준 원본: security-handbook-v1.11.md (v1.11, 2026-12-16 검토)
+기준 원본: security-handbook-v1.12.md (v1.12, 2026-12-16 검토)
 
 | 섹션 | 파일 | 언제 읽나 | 체크 항목 |
 |---|---|---|---|
@@ -58,7 +58,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 | §3 입력 검증과 인젝션 | `references/03-input-injection.md` | 폼·API 입력, DB 쿼리, 외부 URL 요청, 셸 명령 | 5 |
 | §4 인증 (로그인) | `references/04-authentication.md` | 로그인, 비밀번호, 소셜 로그인, 2단계 인증 | 12 |
 | §5 세션과 토큰 | `references/05-session-token.md` | 쿠키, 세션, JWT, 토큰 저장 | 12 |
-| §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 12 |
+| §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 13 |
 | §7 비밀값 관리 | `references/07-secrets.md` | API 키, .env, 비밀값 유출 | 8 |
 | §8 개인정보 보호 | `references/08-privacy-kr.md` | 개인정보 수집·저장·마스킹·외부 전송·파기 (국내법) | 16 |
 | §9 암호화 | `references/09-cryptography.md` | 해시, 암호화, 랜덤 토큰 | 4 |

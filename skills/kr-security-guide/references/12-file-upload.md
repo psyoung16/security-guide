@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.11.md` §12 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.12.md` §12 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 12. 파일 업로드
 
@@ -14,7 +14,7 @@
   **판단 근거** 사용자 입력이 저장 위치나 기존 파일을 결정하면 안 된다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
 - [ ] **[필수]** 업로드 폴더에서 실행이 되지 않게 한다. 가능하면 웹 루트 밖이나 별도 스토리지(S3 등)에 둔다.  
   **판단 근거** 업로드 권한이 서버 코드 실행 권한으로 확대될 수 있다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
-- [ ] **[권장]** 공개 이미지는 안전하게 재인코딩하고 메타데이터 제거를 검증한다.  
+- [ ] **[권장]** 위치·기기 정보가 있는 시험 이미지를 업로드한 뒤 실제 다운로드되는 공개본과 썸네일을 검사한다. 재인코딩 결과가 §8에서 정한 공개 범위를 지키는지 확인한다.  
   **판단 근거** 재인코딩은 불필요한 부가 데이터를 줄인다. 원본 보존 요건을 확인한다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
 - [ ] **[권장]** 다운로드 시 `Content-Disposition: attachment`와 `X-Content-Type-Options: nosniff`를 붙이고, 가능하면 별도 도메인에서 제공한다.  
   **판단 근거** 문서가 서비스 출처에서 실행될 위험을 줄인다. 인라인 미리보기는 별도 격리한다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)

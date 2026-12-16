@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.11.md` §10 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.12.md` §10 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 10. 웹 브라우저 보안 (헤더·CSP·CORS·CSRF)
 

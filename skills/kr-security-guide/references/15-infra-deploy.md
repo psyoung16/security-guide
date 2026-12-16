@@ -1,12 +1,12 @@
-> 원본: `security-handbook-v1.11.md` §15 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.12.md` §15 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 15. 인프라·배포 (Cloudflare 등)
 
 ### 공통
 - [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인). 아이디만으로 로그인·테스트 계정 전환 같은 개발용 로그인은 화면에서 숨기는 것으로 끝내지 말고, 운영 프로필이면 설정값과 관계없이 **서버가** 거부하는지 확인한다. 요청값이 특정 문자열(`TEST`, `INVALID`)이면 다르게 처리하는 테스트용 분기와 테스트 데이터를 넣는 초기화 코드도 운영 빌드에 남기지 않는다.  
   **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있고, 운영 설정 실수 하나로 다른 사람으로 로그인할 수 있게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.2·15.2.3)
-- [ ] **[필수]** API 문서(Swagger UI, OpenAPI 명세)와 모니터링 엔드포인트(actuator 등)는 운영에서 끄거나 인증 뒤에 둔다. 켜고 끄는 설정은 그 용도의 설정값으로 명시하고, 다른 기능의 설정에 묶지 않는다.  
-  **판단 근거** 문서는 공격자에게 모든 API와 파라미터 목록을 준다. 다른 설정에 묶어 두면 그 설정을 바꿀 때 문서가 함께 켜진다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.5)
+- [ ] **[필수]** 공개용 API 문서에는 공개를 승인한 경로와 스키마만 포함하는지 배포 명세로 확인한다. 내부 명세와 관리용 모니터링 엔드포인트는 운영에서 끄거나 인가된 운영 주체만 접근하도록 제한한다. 켜고 끄는 설정은 그 용도의 설정값으로 명시하고, 다른 기능의 설정에 묶지 않는다.  
+  **판단 근거** 공개용 명세에 내부 경로나 관리용 스키마가 섞일 수 있다. 다른 설정에 묶어 두면 그 설정을 바꿀 때 문서가 함께 켜진다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.5)
 - [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
   **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
 - [ ] **[권장]** 보안에 영향을 주는 설정은 안전한 값을 기본으로 두고 설정별로 뜻과 위험을 문서화한다. 위험한 값(허용 출처 `*`, 인증서 검증 끄기, 인증 우회)은 운영에서 시작을 거부하거나 경고를 남긴다.  

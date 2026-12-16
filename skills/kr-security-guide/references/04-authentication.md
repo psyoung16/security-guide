@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.11.md` §4 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.12.md` §4 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 4. 인증 (로그인)
 
