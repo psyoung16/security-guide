@@ -14,7 +14,7 @@
   4. 우선순위(최우선/높음/보통)를 매겨 마크다운 표로 출력한다
 
 사용 예
-  npm audit --json > audit.json && python3 vuln_check.py audit.json
+  npm audit --json | python3 vuln_check.py -
   pip-audit -f json | python3 vuln_check.py -
   python3 vuln_check.py CVE-2025-55182 GHSA-2756-j7rr-9464
 
@@ -26,6 +26,7 @@ import argparse
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 
 KEV_URLS = [
@@ -60,7 +61,7 @@ def load_kev():
     sys.exit(f"CISA KEV를 받을 수 없습니다: {last}")
 
 
-def parse_input(data):
+def parse_input(data, coverage):
     """[(패키지, 버전 또는 범위, 심각도, [ID...], 고칠 방법)]"""
     rows = []
     if isinstance(data, dict) and "vulnerabilities" in data and isinstance(data["vulnerabilities"], dict):
@@ -79,7 +80,13 @@ def parse_input(data):
     elif isinstance(data, dict) and "dependencies" in data:
         # pip-audit
         for dep in data["dependencies"]:
-            for vul in dep.get("vulns", []):
+            if "skip_reason" in dep:
+                coverage["skipped"].append({"package": dep["name"], "reason": dep["skip_reason"]})
+                continue
+            if not isinstance(dep.get("vulns"), list):
+                sys.exit("pip-audit 결과에 취약점 목록이나 건너뛴 사유가 없습니다")
+            coverage["checked"] += 1
+            for vul in dep["vulns"]:
                 ids = [vul["id"]] + vul.get("aliases", [])
                 fix = ", ".join(vul.get("fix_versions", [])) or "없음"
                 rows.append((dep["name"], dep.get("version", ""), "", sorted(set(norm_id(i) for i in ids)), fix))
@@ -101,23 +108,36 @@ def osv(i, cache):
     if i not in cache:
         try:
             cache[i] = fetch_json(OSV_URL.format(i), timeout=30)
-        except Exception:
-            cache[i] = {}
+        except urllib.error.HTTPError as exc:
+            cache[i] = {} if exc.code == 404 else None
+        except (OSError, ValueError):
+            cache[i] = None
     return cache[i]
 
 
 def resolve(ids, cache):
     """ID들의 별칭을 OSV로 넓혀 (CVE 목록, 심각도)를 구한다."""
     seen, queue, sev = set(), list(ids), ""
+    cves = {i for i in ids if i.startswith("CVE-")}
+    truncated = False
+    failed = []
     while queue:
         i = norm_id(queue.pop(0))
-        if i in seen or len(seen) > 8:
+        if i in seen:
             continue
+        if len(seen) >= max(9, len(ids)):
+            truncated = True
+            break
         seen.add(i)
         rec = osv(i, cache)
+        if rec is None:
+            failed.append(i)
+            continue
         sev = sev or str((rec.get("database_specific") or {}).get("severity", "")).lower()
-        queue += [a for a in rec.get("aliases", []) if norm_id(a) not in seen]
-    return sorted(x for x in seen if x.startswith("CVE-")), sev
+        aliases = [norm_id(a) for a in rec.get("aliases", [])]
+        cves.update(a for a in aliases if a.startswith("CVE-"))
+        queue.extend(a for a in aliases if a not in seen)
+    return sorted(cves), sev, failed, truncated
 
 
 def main():
@@ -127,6 +147,7 @@ def main():
     args = ap.parse_args()
 
     rows = []
+    coverage = {"checked": 0, "skipped": []}
     direct_ids = [norm_id(a) for a in args.inputs if ID_RE.fullmatch(a)]
     files = [a for a in args.inputs if not ID_RE.fullmatch(a)]
     if direct_ids:
@@ -134,37 +155,53 @@ def main():
     if not args.inputs or files:
         for f in files or ["-"]:
             text = sys.stdin.read() if f == "-" else open(f, encoding="utf-8").read()
-            rows += parse_input(json.loads(text))
+            rows += parse_input(json.loads(text), coverage)
 
     kev, kev_ver = load_kev()
     cache, out = {}, []
     for pkg, ver, sev, ids, fix in rows:
-        cves, osv_sev = resolve(ids, cache)
+        cves, osv_sev, failed, truncated = resolve(ids, cache)
         sev = sev or osv_sev
         hits = [kev[c] for c in cves if c in kev]
         malicious = any(i.startswith("MAL-") for i in ids)
+        if hits:
+            kev_status = "KEV 등재"
+        elif failed:
+            kev_status = "OSV 조회 실패 · KEV 대조 불완전"
+        elif truncated:
+            kev_status = "OSV 별칭 조회 한도 도달 · KEV 대조 불완전"
+        elif not cves:
+            kev_status = "대응 CVE 미확인"
+        else:
+            kev_status = "KEV 미등재"
         if hits or malicious:
             prio = "최우선"
             why = "실제 악용 중 (CISA KEV " + ", ".join(h["dateAdded"] for h in hits) + ")" if hits else "악성 패키지 (OSV MAL)"
             if any(h.get("knownRansomwareCampaignUse") == "Known" for h in hits):
                 why += " · 랜섬웨어 사용"
         elif SEV_ORDER.get(sev, 0) >= 3:
-            prio, why = "높음", f"심각도 {sev} (악용 보고 없음)"
+            prio, why = "높음", f"심각도 {sev} · {kev_status}"
+        elif failed or truncated or not cves:
+            prio, why = "재확인", kev_status
         else:
-            prio, why = "보통", f"심각도 {sev or '정보 없음'}"
+            prio, why = "보통", f"심각도 {sev or '정보 없음'} · {kev_status}"
         out.append({"priority": prio, "package": pkg, "version": ver, "severity": sev, "ids": ids, "cves": cves,
                     "kev": [{"cve": h["cveID"], "dateAdded": h["dateAdded"], "dueDate": h.get("dueDate")} for h in hits],
-                    "reason": why, "fix": fix})
+                    "kevStatus": kev_status, "osvLookupFailures": failed, "aliasLimitReached": truncated, "reason": why, "fix": fix})
 
-    rank = {"최우선": 0, "높음": 1, "보통": 2}
+    rank = {"최우선": 0, "높음": 1, "재확인": 2, "보통": 3}
     out.sort(key=lambda r: (rank[r["priority"]], -SEV_ORDER.get(r["severity"], 0), r["package"]))
     if args.json:
-        print(json.dumps({"kevCatalogVersion": kev_ver, "results": out}, ensure_ascii=False, indent=2))
+        print(json.dumps({"kevCatalogVersion": kev_ver, "pipAuditCoverage": coverage, "results": out}, ensure_ascii=False, indent=2))
         return
     counts = {k: sum(1 for r in out if r["priority"] == k) for k in rank}
-    print(f"CISA KEV 기준 버전 {kev_ver} · 취약점 {len(out)}건 — 최우선 {counts['최우선']} / 높음 {counts['높음']} / 보통 {counts['보통']}\n")
+    print(f"CISA KEV 기준 버전 {kev_ver} · 취약점 {len(out)}건 — 최우선 {counts['최우선']} / 높음 {counts['높음']} / 재확인 {counts['재확인']} / 보통 {counts['보통']}\n")
+    if coverage["checked"] or coverage["skipped"]:
+        print(f"pip-audit 검사 완료 {coverage['checked']}개 · 건너뜀 {len(coverage['skipped'])}개")
+        for dep in coverage["skipped"]:
+            print(f"- 검사 건너뜀: {dep['package']} ({dep['reason']})")
     if not out:
-        print("발견된 취약점이 없습니다.")
+        print("검사 범위 불완전 · 확인된 취약점 0건" if coverage["skipped"] else "발견된 취약점이 없습니다.")
         return
     print("| 우선순위 | 패키지 | 버전·범위 | ID | CVE | 판단 근거 | 고칠 방법 |")
     print("|---|---|---|---|---|---|---|")
