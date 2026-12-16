@@ -12,7 +12,13 @@
 
 점검 결과에는 확인한 코드·설정·테스트와 확인하지 못한 범위를 함께 기록합니다. 최종 검토자는 실제 운영 환경의 권한과 데이터 흐름을 대조하고 남은 위험을 검토해 배포 여부를 결정합니다. 법령 항목은 일반적인 안내이며 법률 자문이 아닙니다. 서비스에 적용되는 의무는 [국가법령정보센터의 현행 조문](https://www.law.go.kr/)에서 확인하세요.
 
-온프레미스 설치, 폐쇄망, 테넌트 격리, 바이브코딩에 맞는 점검 예시는 [핸드북 §2](skills/kr-security-guide/references/02-threat-modeling.md)에 있습니다.
+## 언제 이 가이드부터 볼까요?
+
+새 기능을 설계할 때는 [§2 위협 모델링](skills/kr-security-guide/references/02-threat-modeling.md)에서 배포 환경과 개발 방식에 맞는 검증 항목을 고르세요. 구현·코드 리뷰에는 해당 기능의 [필수] 항목을 쓰고, 배포 전에는 [§17 체크리스트](skills/kr-security-guide/references/17-predeploy-checklist.md)로 검증 결과와 남은 위험을 정리하세요.
+
+- 온프레미스 서버 설정을 KISA 기준으로 상세 점검할 때는 [KESE-KIT](https://github.com/cdppcorp/KESE-KIT)를 참고하세요.
+- 서비스에서 실제로 처리하는 개인정보를 파악한 뒤 처리방침·이용약관 초안을 작성할 때는 [korean-privacy-terms](https://github.com/kimlawtech/korean-privacy-terms)를 참고하세요.
+- AI로 작성한 코드를 1차 검사하거나 폐쇄망에 취약점 데이터를 반입하는 방법이 필요할 때는 [vibecode-checker](https://github.com/Lex6won/vibecode-checker)를 참고하세요.
 
 ## 구성
 
