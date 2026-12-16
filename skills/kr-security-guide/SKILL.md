@@ -1,6 +1,6 @@
 ---
 name: kr-security-guide
-description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API 2023, LLM·에이전트 2026, ASVS 5.0)를 기준으로 196개 체크 항목을 [필수]/[권장]으로 정리했다. 로그인·업로드·결제·개인정보·AI 기능을 만들거나 리뷰할 때, 배포 전 보안 점검을 할 때, 프로젝트 의존성에 최근 취약점·공급망 공격이 있는지 확인할 때, 개인정보 유출·보안 사고 대응과 신고 기준을 판단할 때, AI 코딩 에이전트 사용 시 위험을 점검할 때 쓴다. Use for secure coding, security review, pre-deploy security audit, dependency vulnerability triage (CISA KEV), Korean privacy law (PIPA) and AI Basic Act compliance, and incident response in Korea.
+description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API 2023, LLM·에이전트 2026, ASVS 5.0)를 기준으로 개발 보안 항목을 [필수]/[권장]으로 정리했다. 로그인·업로드·결제·개인정보·AI 기능을 만들거나 리뷰할 때, 배포 전 보안 점검을 할 때, 프로젝트 의존성에 최근 취약점·공급망 공격이 있는지 확인할 때, 개인정보 유출·보안 사고 대응과 신고 기준을 판단할 때, AI 코딩 에이전트 사용 시 위험을 점검할 때 쓴다. Use for secure coding, security review, pre-deploy security audit, dependency vulnerability triage (CISA KEV), Korean privacy law (PIPA) and AI Basic Act compliance, and incident response in Korea.
 ---
 
 # 대한민국 보안 개발 가이드

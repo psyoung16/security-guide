@@ -1,6 +1,6 @@
 # kr-security-guide · 대한민국 보안 개발 가이드
 
-웹·API·AI 서비스를 만들 때 옆에 두고 보는 보안 체크리스트입니다. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API Security 2023, LLM·Agentic Applications 2026, ASVS 5.0)를 기준으로 196개 항목을 [필수]/[권장]으로 정리했습니다.
+웹·API·AI 서비스를 만들 때 옆에 두고 보는 보안 체크리스트입니다. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API Security 2023, LLM·Agentic Applications 2026, ASVS 5.0)를 기준으로 개발 보안 항목을 [필수]/[권장]으로 정리했습니다.
 
 사람이 읽는 문서이면서, **Claude·Codex·Gemini 등 여러 AI 코딩 도구에서 쓰는 스킬**로도 동작합니다. 스킬은 [Agent Skills 공개 표준](https://agentskills.io)(`SKILL.md`)을 따릅니다.
 
