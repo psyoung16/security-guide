@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.5.md` §19 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.6.md` §19 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 19. 표준 버전과 웹·API 위험별 검증표
 

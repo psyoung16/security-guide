@@ -12,11 +12,13 @@
 
 점검 결과에는 확인한 코드·설정·테스트와 확인하지 못한 범위를 함께 기록합니다. 최종 검토자는 실제 운영 환경의 권한과 데이터 흐름을 대조하고 남은 위험을 검토해 배포 여부를 결정합니다. 법령 항목은 일반적인 안내이며 법률 자문이 아닙니다. 서비스에 적용되는 의무는 [국가법령정보센터의 현행 조문](https://www.law.go.kr/)에서 확인하세요.
 
+온프레미스 설치, 폐쇄망, 테넌트 격리, 바이브코딩에 맞는 점검 예시는 [핸드북 §2](skills/kr-security-guide/references/02-threat-modeling.md)에 있습니다.
+
 ## 구성
 
 ```
 security-guide/
-├── security-handbook-v1.5.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
+├── security-handbook-v1.6.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
 ├── skills/kr-security-guide/        ← 표준 스킬 (모든 도구 공통)
 │   ├── SKILL.md                     ← 작업 절차 + 섹션 지도
 │   ├── references/                  ← 섹션별 분할본, 법령 역색인 (자동 생성)
