@@ -1,0 +1,91 @@
+# kr-security-guide · 대한민국 보안 개발 가이드
+
+웹·API·AI 서비스를 만들 때 옆에 두고 보는 보안 체크리스트입니다. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API Security 2023, LLM·Agentic Applications 2026, ASVS 5.0)를 기준으로 196개 항목을 [필수]/[권장]으로 정리했습니다.
+
+사람이 읽는 문서이면서, **Claude·Codex·Gemini 등 여러 AI 코딩 도구에서 쓰는 스킬**로도 동작합니다. 스킬은 [Agent Skills 공개 표준](https://agentskills.io)(`SKILL.md`)을 따릅니다.
+
+## 구성
+
+```
+security-guide/
+├── security-handbook-v1.4.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
+├── skills/kr-security-guide/        ← 표준 스킬 (모든 도구 공통)
+│   ├── SKILL.md                     ← 작업 절차 + 섹션 지도
+│   ├── references/                  ← 섹션별 분할본, 법령 역색인 (자동 생성)
+│   │                                  + kr-ai-law.md, vuln-sources.md, vuln-lessons.md (직접 작성)
+│   ├── scripts/vuln_check.py        ← 의존성 검사 결과 → 실제 악용(CISA KEV) 여부·우선순위
+│   └── templates/audit-report.md    ← 배포 전 점검 결과 양식
+├── adapters/AGENTS.snippet.md       ← 스킬 미지원 도구용 안내 블록
+├── scripts/
+│   ├── split.py                     ← 원본 → references/ 생성
+│   ├── validate.py                  ← 구조·표준 검사
+│   └── install.sh                   ← 도구별 스킬 폴더에 링크 설치
+├── .claude-plugin/                  ← (선택) Claude Code 플러그인 설치용
+├── MAINTENANCE.md                   ← 월간 갱신 절차와 주의사항 (교차 검증)
+└── AGENTS.md                        ← 이 저장소를 편집하는 에이전트용 규칙
+```
+
+AI 도구는 평소에 `SKILL.md`의 이름과 설명만 보고 있다가, 보안 작업일 때만 필요한 섹션 파일을 골라 읽습니다. 80KB 핸드북을 매번 통째로 읽지 않습니다.
+
+## 할 수 있는 일
+
+| 작업 | 예시 요청 |
+|---|---|
+| 개발 중 확인 | "이미지 업로드 기능 만들어 줘" → §12·§8 기준으로 구현 |
+| 배포 전 점검 | "배포 전에 보안 점검해 줘" → §17 체크리스트를 코드에 대입해 결과표 작성 |
+| 취약점 동향 | "우리 의존성에 지금 악용되는 취약점 있어?" → 의존성 검사 + CISA KEV 대조 + 최근 사고 지양 목록 |
+| 사고 대응 | "고객 정보가 유출된 것 같아" → 확인·차단·통지·신고 순서와 국내 기준 |
+| 법령 질문 | "이 기능이 개인정보 보호법 몇 조에 걸려?", "챗봇 넣으면 AI 기본법상 뭘 해야 해?" |
+
+## 설치
+
+### Claude Code · Codex CLI · Gemini CLI (스킬 지원 도구)
+
+```bash
+sh scripts/install.sh --dry-run   # 할 일만 확인
+sh scripts/install.sh             # ~/.claude, ~/.codex, ~/.gemini 중 있는 곳에 설치
+```
+
+`~/.<도구>/skills/kr-security-guide`에 이 저장소를 가리키는 심볼릭 링크를 만듭니다. 원본이 한 곳이라 수정하면 모든 도구에 바로 반영됩니다. 제거는 `sh scripts/install.sh --uninstall`입니다.
+
+도구별 스킬 폴더 위치는 버전에 따라 바뀔 수 있으니 각 도구 문서를 확인하세요.
+
+### Claude Code 플러그인으로 (GitHub에 올린 뒤)
+
+```
+/plugin marketplace add {GitHub 사용자명}/security-guide
+/plugin install kr-security-guide@kr-security-guide
+```
+
+### 스킬을 지원하지 않는 도구 (Cursor, Copilot 등)
+
+`adapters/AGENTS.snippet.md` 내용을 프로젝트의 `AGENTS.md`(또는 도구별 규칙 파일)에 붙이고 경로를 바꿉니다.
+
+### ChatGPT · Gemini 웹 채팅
+
+GPTs나 Gems를 만들고 `SKILL.md`를 지침으로, `references/` 파일을 지식 파일로 올립니다.
+
+## 취약점 확인 (스킬 없이 직접)
+
+```bash
+npm audit --json > audit.json
+python3 skills/kr-security-guide/scripts/vuln_check.py audit.json
+```
+
+`pip-audit -f json`, `osv-scanner --format json` 결과나 CVE·GHSA 번호도 넣을 수 있습니다. 취약점 ID만 OSV.dev와 CISA에 조회하며 코드나 개인정보는 보내지 않습니다.
+
+## 내용 고치기
+
+**1개월마다 갱신합니다.** 절차와 주의사항(특히 **교차 검증**)은 [MAINTENANCE.md](MAINTENANCE.md)에 있습니다.
+
+```bash
+# 1. security-handbook-v*.md 를 고친다 (버전을 올리면 파일 이름도 바꾼다)
+python3 scripts/split.py      # 2. 참고 파일 다시 생성
+python3 scripts/validate.py   # 3. 검사
+```
+
+`references/kr-ai-law.md`(국내 AI 법령·가이드, 바이브코딩)는 직접 작성한 파일이라 split.py가 건드리지 않습니다.
+
+## 주의
+
+이 가이드는 일반 체크리스트이며 법률 자문이 아닙니다. 법령은 기준일 이후 바뀔 수 있으므로 실제 적용 전에 국가법령정보센터(law.go.kr)에서 현행 조문을 확인하세요.

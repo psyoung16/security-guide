@@ -1,0 +1,11 @@
+{
+  "name": "kr-security-guide",
+  "owner": { "name": "{GitHub 사용자명}" },
+  "plugins": [
+    {
+      "name": "kr-security-guide",
+      "source": "./",
+      "description": "대한민국 서비스용 웹·API·AI 보안 개발 가이드"
+    }
+  ]
+}

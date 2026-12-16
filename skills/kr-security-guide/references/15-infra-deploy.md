@@ -1,0 +1,41 @@
+> 원본: `security-handbook-v1.4.md` §15 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+
+## 15. 인프라·배포 (Cloudflare 등)
+
+### 공통
+- [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인).  
+  **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
+  **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
+- [ ] **[필수]** DB·Redis·관리 도구 포트를 인터넷에 열지 않는다.  
+  **판단 근거** 앱의 권한 통제를 거치지 않는 직접 연결이 생긴다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** 영속 데이터는 암호화하고 접근을 제한한 백업을 만든다. 목표 복구 시간과 허용 손실 범위를 정하고 격리 환경에서 복원한다.  
+  **판단 근거** 백업 파일이 있어도 키나 절차가 없으면 복구할 수 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[권장]** 서버 SSH는 키 인증만, 비밀번호 로그인과 root 로그인을 끈다.  
+  **판단 근거** 공유 비밀번호와 권한 추적 문제를 줄인다. 관리형 접속 대안도 가능하다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** 클라우드 특권 계정 MFA를 강제하고 루트는 비상 용도로 제한한다. 비용 경보와 담당자를 지정한다.  
+  **판단 근거** 최상위 계정 탈취는 서비스 전체와 비용에 영향을 준다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+
+### 리버스 프록시·CDN 뒤에 둘 때
+- [ ] **[필수]** **실제 접속자 IP를 올바르게 받는다.** 프록시가 붙여 주는 헤더(`X-Forwarded-For`, `CF-Connecting-IP`)는 **요청이 그 프록시에서 왔을 때만** 믿는다. 아무 요청의 헤더나 믿으면 IP를 위조할 수 있다.  
+  **판단 근거** 위조된 접속 정보가 접속 제한과 감사 기록을 왜곡한다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** 프록시를 보안 경계로 쓴다면 원본으로 직접 들어오는 인증되지 않은 요청을 차단한다.  
+  **판단 근거** 프록시에 맡긴 접근 통제와 요청 제한이 무력화된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[권장]** 원본 서버 IP가 DNS 기록, 메일 헤더, 과거 DNS 이력으로 노출되지 않았는지 확인한다.  
+  **판단 근거** 불필요한 노출을 줄이지만 주소 은닉만으로 접근은 막을 수 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+
+### Cloudflare 사용 시
+- [ ] **[필수]** HTTPS 원본 연결은 Full (strict) 등 인증서 검증을 강제하는 구성을 쓴다.  
+  **판단 근거** 원본 인증서를 검증하지 않으면 잘못된 대상에 연결될 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[권장]** HTTPS 리다이렉트 적용 후 HSTS를 단계적으로 확대한다.  
+  **판단 근거** 첫 접속 이후 평문 연결을 줄인다. 하위 도메인 영향은 §10에 따라 확인한다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[권장]** 관리형 WAF와 봇 규칙은 관찰 후 경로별로 적용한다.  
+  **판단 근거** 자동 요청을 줄이지만 정상 검색과 외부 연동도 차단할 수 있다. · [OWASP 봇 대응](https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet)
+- [ ] **[권장]** 로그인·가입·발송에 엣지 요청 제한을 추가한다.  
+  **판단 근거** 앱 도달 전 부하를 낮춘다. 앱의 사용자별 한도는 유지한다. · [OWASP 봇 대응](https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet)
+- [ ] **[권장]** 관리자 경로는 Cloudflare Access(Zero Trust)로 한 겹 더 막는 것을 고려.  
+  **판단 근거** 관리자 로그인 이전에 별도 신원 검증을 추가할 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** 개인화·인증 응답을 공유 캐시에서 제외한다. 공개 API는 캐시 키와 만료를 검증한다.  
+  **판단 근거** 공유 캐시가 타인의 응답을 재사용할 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+- [ ] **[필수]** **WAF가 있어도** 앱 내부의 입력 검증·권한 확인·레이트 리밋은 유지한다 (우회 경로가 생길 수 있음).  
+  **판단 근거** 외부 필터는 사용자 소유권과 업무 상태를 모두 알 수 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
