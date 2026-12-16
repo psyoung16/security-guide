@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.7.md` §14 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.8.md` §14 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 14. 의존성과 공급망
 
@@ -6,6 +6,8 @@
   **판단 근거** 같은 소스에서 검토하지 않은 의존성이 설치될 수 있다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** 정기적으로 취약점 검사: `npm audit`, `pip-audit`, GitHub Dependabot, Snyk, OSV-Scanner.  
   **판단 근거** 배포 뒤 새로 공개되는 취약점도 추적해야 한다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
+- [ ] **[필수]** 취약점 조치 기한을 등급별로 미리 정해 문서로 둔다. CISA KEV에 오른 취약점은 KEV 데이터의 조치 기한을 참고한다. 기한을 넘긴 구성 요소를 배포하려면 대체 통제·승인자·만료일을 남긴다.  
+  **판단 근거** 기한이 없으면 검사 결과가 쌓이기만 하고, 실제 악용 중인 취약점도 다른 작업 뒤로 밀린다. · [SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) RV.2.2 · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.1.1·15.2.1)
 - [ ] **[권장]** 패키지 관리자를 거치지 않고 직접 넣은 라이브러리(`libs/*.jar`, 복사한 JS·DLL, 공급사 SDK)는 의존성 검사에 잡히지 않는다. 이름·버전·출처·담당자를 구성 목록(SBOM)에 따로 적고, 공급사 보안 공지를 확인할 사람을 정한다.  
   **판단 근거** 잠금 파일 기반 검사가 0건이어도 이 파일들은 검사 대상에 없었을 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.1.2) · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** 새 패키지를 넣기 전 확인: 이름 오타(타이포스쿼팅), 다운로드 수, 유지보수 상태, 최근 소유자 변경, 설치 스크립트(`postinstall`).  

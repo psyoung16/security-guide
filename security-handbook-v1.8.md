@@ -1,6 +1,8 @@
 # 보안 개발 가이드 · 웹, API, AI
 
-v1.7 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+v1.8 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+
+v1.8에서는 미국 NIST SSDF(SP 800-218 v1.1)를 기준에 추가하고, §14에 취약점 조치 기한, §15에 안전한 기본 설정, §18 회고에 같은 유형 취약점 제거를 반영했다.
 
 v1.7에서는 §2에 관리자가 계정을 발급하는 서비스 조건, §4에 외부 IdP(SSO)에 인증을 맡길 때의 판정, §6에 권한 부여 기능의 권한 상승 방지와 외부 시스템 호출 전 상태 선점, §14에 직접 넣은 라이브러리 목록 관리를 추가하고, §15의 개발용 우회 항목을 구체화했다.
 
@@ -16,7 +18,7 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 
 어떤 프로젝트든 개발할 때 옆에 두고 보는 체크리스트입니다. 특정 서비스용이 아니라 웹·API 서비스 전반에 적용됩니다.
 
-- 기준: OWASP Top 10 (2025), OWASP ASVS (5.0.0), OWASP Cheat Sheet Series, OWASP API Security Top 10 (2023), OWASP Top 10 for LLM Applications (2026), OWASP Top 10 for Agentic Applications (2026), 개인정보 보호법
+- 기준: OWASP Top 10 (2025), OWASP ASVS (5.0.0), NIST SSDF (1.1), OWASP Cheat Sheet Series, OWASP API Security Top 10 (2023), OWASP Top 10 for LLM Applications (2026), OWASP Top 10 for Agentic Applications (2026), 개인정보 보호법
 - 사용법: 기능을 만들 때 해당 섹션을 훑어보고, 배포 전에는 **§17 배포 전 체크리스트**를 처음부터 끝까지 확인합니다.
 - **[필수]** 해당 기능이 있으면 배포 전에 충족한다. 누락 시 직접적인 무단 접근·복구 불가·비용 피해가 가능하거나 핵심 통제가 사라진다. 동등한 대책은 검증 결과를 남긴다.
 - **[권장]** 추가 방어 효과가 있으나 환경·호환성·오탐 비용에 따라 대안이 달라진다. 생략 사유를 남긴다.
@@ -451,6 +453,8 @@ X-Frame-Options: DENY
   **판단 근거** 같은 소스에서 검토하지 않은 의존성이 설치될 수 있다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** 정기적으로 취약점 검사: `npm audit`, `pip-audit`, GitHub Dependabot, Snyk, OSV-Scanner.  
   **판단 근거** 배포 뒤 새로 공개되는 취약점도 추적해야 한다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
+- [ ] **[필수]** 취약점 조치 기한을 등급별로 미리 정해 문서로 둔다. CISA KEV에 오른 취약점은 KEV 데이터의 조치 기한을 참고한다. 기한을 넘긴 구성 요소를 배포하려면 대체 통제·승인자·만료일을 남긴다.  
+  **판단 근거** 기한이 없으면 검사 결과가 쌓이기만 하고, 실제 악용 중인 취약점도 다른 작업 뒤로 밀린다. · [SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) RV.2.2 · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.1.1·15.2.1)
 - [ ] **[권장]** 패키지 관리자를 거치지 않고 직접 넣은 라이브러리(`libs/*.jar`, 복사한 JS·DLL, 공급사 SDK)는 의존성 검사에 잡히지 않는다. 이름·버전·출처·담당자를 구성 목록(SBOM)에 따로 적고, 공급사 보안 공지를 확인할 사람을 정한다.  
   **판단 근거** 잠금 파일 기반 검사가 0건이어도 이 파일들은 검사 대상에 없었을 수 있다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.1.2) · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** 새 패키지를 넣기 전 확인: 이름 오타(타이포스쿼팅), 다운로드 수, 유지보수 상태, 최근 소유자 변경, 설치 스크립트(`postinstall`).  
@@ -475,6 +479,8 @@ X-Frame-Options: DENY
   **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있고, 운영 설정 실수 하나로 다른 사람으로 로그인할 수 있게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.2·15.2.3)
 - [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
   **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
+- [ ] **[권장]** 보안에 영향을 주는 설정은 안전한 값을 기본으로 두고 설정별로 뜻과 위험을 문서화한다. 위험한 값(허용 출처 `*`, 인증서 검증 끄기, 인증 우회)은 운영에서 시작을 거부하거나 경고를 남긴다.  
+  **판단 근거** 설정 하나를 잘못 넣으면 코드에 있는 보호가 꺼지고, 기본값이 위험하면 아무도 바꾸지 않은 설치본이 그대로 노출된다. · [SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) PW.9.1·9.2 · [CISA Bad Practices](https://www.cisa.gov/resources-tools/resources/product-security-bad-practices)
 - [ ] **[필수]** DB·Redis·관리 도구 포트를 인터넷에 열지 않는다.  
   **판단 근거** 앱의 권한 통제를 거치지 않는 직접 연결이 생긴다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
 - [ ] **[필수]** 영속 데이터는 암호화하고 접근을 제한한 백업을 만든다. 목표 복구 시간과 허용 손실 범위를 정하고 격리 환경에서 복원한다.  
@@ -725,7 +731,7 @@ AI 사용 여부를 맞히는 일보다 어떤 자원이 얼마나 소모되고 
    - 기관 신고는 ① 1천 명 이상 ② 민감정보 또는 고유식별정보 ③ 개인정보처리시스템 또는 개인정보취급자의 처리용 정보기기에 대한 외부 불법 접근으로 인한 유출등 중 하나라도 해당하면 원칙적으로 인지 후 72시간 이내에 보호위원회 또는 전문기관에 한다. 예외·우선 신고 및 보완 절차는 시행령 제40조를 확인한다.
    - 유출등 사실 통지에는 법 제34조에 따라 유출등 항목, 시점·경위, 피해 최소화 방법, 대응 조치·피해 구제절차, 담당부서·연락처, 손해배상 청구·분쟁조정 등 피해자의 법적 권리와 행사 방법을 담는다.
    - 기준은 법 개정에 따라 바뀔 수 있으니 사고 시점의 개인정보보호위원회 안내를 확인한다.
-5. **회고:** 원인, 탐지까지 걸린 시간, 재발 방지책을 기록하고 이 체크리스트에 반영한다.
+5. **회고:** 원인, 탐지까지 걸린 시간, 재발 방지책을 기록하고 이 체크리스트에 반영한다. 고친 취약점과 같은 유형을 코드 전체에서 찾아 함께 고치고, 정적 분석 규칙이나 테스트를 추가해 같은 실수가 다시 들어오지 않게 한다. (근거: [SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) RV.3.1~3.4 · [CISA Secure by Design](https://www.cisa.gov/securebydesign))
 
 2026-12-16 확인 · [개인정보 보호법](https://www.law.go.kr/법령/개인정보보호법) · [개인정보위 가능성 통지 안내](https://www.korea.kr/multi/visualNewsView.do?newsId=148972151) · [개정법 해설](https://lawl.co.kr/brand/newsView.html?idx=1111)
 
@@ -747,6 +753,7 @@ AI 사용 여부를 맞히는 일보다 어떤 자원이 얼마나 소모되고 
 | OWASP Top 10 for Agentic Applications | 2026 | 2025-12 | 첫 판, 주기 미정 | 2026-12-16 | 2027-01-16 |
 | OWASP ASVS | 5.0.0 | 2025-05 | 비정기 | 2026-12-16 | 2027-01-16 |
 | NIST SP 800-63B | Rev. 4 | 2025 | 비정기 | 2026-12-16 | 2027-01-16 |
+| NIST SSDF | 1.1 | 2022-02 | 비정기 (1.2 초안 2025-12-17 공개, 의견 수렴 2026-01-30 마감 — 확정 여부 확인) | 2026-12-16 | 2027-01-16 |
 | 개인정보 보호법·시행령·안전성 확보조치 기준 | 확인일 현행 | — | 수시 개정 | 2026-12-16 | 2027-01-16 |
 
 ### 19.2 [OWASP Top 10:2025](https://owasp.org/Top10/2025/) (웹)

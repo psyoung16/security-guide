@@ -49,7 +49,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 ## 섹션 지도
 
 <!-- sections:start (scripts/split.py가 갱신) -->
-기준 원본: security-handbook-v1.7.md (v1.7, 2026-12-16 검토)
+기준 원본: security-handbook-v1.8.md (v1.8, 2026-12-16 검토)
 
 | 섹션 | 파일 | 언제 읽나 | 체크 항목 |
 |---|---|---|---|
@@ -66,8 +66,8 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 | §11 API 보안 | `references/11-api.md` | API 설계, 레이트 리밋, 웹훅 | 8 |
 | §12 파일 업로드 | `references/12-file-upload.md` | 파일·이미지 업로드 | 9 |
 | §13 오류 처리와 로깅 | `references/13-errors-logging.md` | 오류 메시지, 로그, 알림 | 10 |
-| §14 의존성과 공급망 | `references/14-supply-chain.md` | 패키지 추가, 취약점 검사, CI | 9 |
-| §15 인프라·배포 (Cloudflare 등) | `references/15-infra-deploy.md` | 배포, 프록시·CDN(Cloudflare), 서버 설정 | 16 |
+| §14 의존성과 공급망 | `references/14-supply-chain.md` | 패키지 추가, 취약점 검사, CI | 10 |
+| §15 인프라·배포 (Cloudflare 등) | `references/15-infra-deploy.md` | 배포, 프록시·CDN(Cloudflare), 서버 설정 | 17 |
 | §16 자동화 공격, AI 크롤러, LLM과 개발 에이전트 | `references/16-ai-automation.md` | 봇·AI 크롤러, 서비스 속 LLM·RAG, 코딩 에이전트·MCP, OWASP LLM/에이전트 2026 | 36 |
 | §17 배포 전 체크리스트 | `references/17-predeploy-checklist.md` | 배포 전 점검 (전체 확인표) | 30 |
 | §18 사고 대응 | `references/18-incident-response-kr.md` | 보안 사고·개인정보 유출 대응과 신고 (국내 기준) | — |

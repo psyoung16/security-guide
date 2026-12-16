@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.7.md` §15 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.8.md` §15 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 15. 인프라·배포 (Cloudflare 등)
 
@@ -7,6 +7,8 @@
   **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있고, 운영 설정 실수 하나로 다른 사람으로 로그인할 수 있게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.2·15.2.3)
 - [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
   **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
+- [ ] **[권장]** 보안에 영향을 주는 설정은 안전한 값을 기본으로 두고 설정별로 뜻과 위험을 문서화한다. 위험한 값(허용 출처 `*`, 인증서 검증 끄기, 인증 우회)은 운영에서 시작을 거부하거나 경고를 남긴다.  
+  **판단 근거** 설정 하나를 잘못 넣으면 코드에 있는 보호가 꺼지고, 기본값이 위험하면 아무도 바꾸지 않은 설치본이 그대로 노출된다. · [SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) PW.9.1·9.2 · [CISA Bad Practices](https://www.cisa.gov/resources-tools/resources/product-security-bad-practices)
 - [ ] **[필수]** DB·Redis·관리 도구 포트를 인터넷에 열지 않는다.  
   **판단 근거** 앱의 권한 통제를 거치지 않는 직접 연결이 생긴다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/)
 - [ ] **[필수]** 영속 데이터는 암호화하고 접근을 제한한 백업을 만든다. 목표 복구 시간과 허용 손실 범위를 정하고 격리 환경에서 복원한다.  

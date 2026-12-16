@@ -26,6 +26,7 @@
 | 출처 | 주소 | 무엇을 알 수 있나 | 형식 |
 |---|---|---|---|
 | **CISA KEV** (미국 사이버보안·인프라보안청) | https://www.cisa.gov/known-exploited-vulnerabilities-catalog · 데이터: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json (미러: https://github.com/cisagov/kev-data) | **실제로 악용되고 있는** 취약점. 등재일, 조치 기한, 랜섬웨어 사용 여부 | JSON, CSV |
+| **CISA Secure by Design** (경고문·Product Security Bad Practices) | https://www.cisa.gov/securebydesign · https://www.cisa.gov/securebydesign/alerts | 취약점 유형(SQL 인젝션, XSS, 경로 조작, 명령 실행, 기본 비밀번호)을 통째로 없애는 설계 원칙. **갱신 정체:** 경고문 마지막이 2025-02-12, Bad Practices 마지막 개정 2025-01-17 (2026-12-16 확인) — 원칙 근거로만 쓰고 최신 동향 출처로 보지 않는다 | 웹 |
 | **OSV.dev** (Google 운영, 오픈소스 취약점 DB) | https://osv.dev · API: https://api.osv.dev/v1/vulns/{ID} | 패키지·버전별 취약점, GHSA·CVE·PYSEC 등 ID 사이 대응 | JSON API |
 | **GitHub Advisory Database** | https://github.com/advisories | npm·PyPI·Maven 등 생태계별 공지 (GHSA ID). Dependabot의 기준 데이터 | 웹, API |
 | **NVD** (미국 국가 취약점 DB) | https://nvd.nist.gov | CVE별 상세, CVSS 점수 | 웹, API |

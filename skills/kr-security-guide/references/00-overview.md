@@ -1,8 +1,10 @@
-> 원본: `security-handbook-v1.7.md` 머리말 · 자동 생성 (`scripts/split.py`)
+> 원본: `security-handbook-v1.8.md` 머리말 · 자동 생성 (`scripts/split.py`)
 
 # 보안 개발 가이드 · 웹, API, AI
 
-v1.7 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+v1.8 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+
+v1.8에서는 미국 NIST SSDF(SP 800-218 v1.1)를 기준에 추가하고, §14에 취약점 조치 기한, §15에 안전한 기본 설정, §18 회고에 같은 유형 취약점 제거를 반영했다.
 
 v1.7에서는 §2에 관리자가 계정을 발급하는 서비스 조건, §4에 외부 IdP(SSO)에 인증을 맡길 때의 판정, §6에 권한 부여 기능의 권한 상승 방지와 외부 시스템 호출 전 상태 선점, §14에 직접 넣은 라이브러리 목록 관리를 추가하고, §15의 개발용 우회 항목을 구체화했다.
 
@@ -18,7 +20,7 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 
 어떤 프로젝트든 개발할 때 옆에 두고 보는 체크리스트입니다. 특정 서비스용이 아니라 웹·API 서비스 전반에 적용됩니다.
 
-- 기준: OWASP Top 10 (2025), OWASP ASVS (5.0.0), OWASP Cheat Sheet Series, OWASP API Security Top 10 (2023), OWASP Top 10 for LLM Applications (2026), OWASP Top 10 for Agentic Applications (2026), 개인정보 보호법
+- 기준: OWASP Top 10 (2025), OWASP ASVS (5.0.0), NIST SSDF (1.1), OWASP Cheat Sheet Series, OWASP API Security Top 10 (2023), OWASP Top 10 for LLM Applications (2026), OWASP Top 10 for Agentic Applications (2026), 개인정보 보호법
 - 사용법: 기능을 만들 때 해당 섹션을 훑어보고, 배포 전에는 **§17 배포 전 체크리스트**를 처음부터 끝까지 확인합니다.
 - **[필수]** 해당 기능이 있으면 배포 전에 충족한다. 누락 시 직접적인 무단 접근·복구 불가·비용 피해가 가능하거나 핵심 통제가 사라진다. 동등한 대책은 검증 결과를 남긴다.
 - **[권장]** 추가 방어 효과가 있으나 환경·호환성·오탐 비용에 따라 대안이 달라진다. 생략 사유를 남긴다.
