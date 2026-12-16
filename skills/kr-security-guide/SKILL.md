@@ -49,7 +49,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 ## 섹션 지도
 
 <!-- sections:start (scripts/split.py가 갱신) -->
-기준 원본: security-handbook-v1.9.md (v1.9, 2026-12-16 검토)
+기준 원본: security-handbook-v1.10.md (v1.10, 2026-12-16 검토)
 
 | 섹션 | 파일 | 언제 읽나 | 체크 항목 |
 |---|---|---|---|
@@ -58,15 +58,15 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 | §3 입력 검증과 인젝션 | `references/03-input-injection.md` | 폼·API 입력, DB 쿼리, 외부 URL 요청, 셸 명령 | 5 |
 | §4 인증 (로그인) | `references/04-authentication.md` | 로그인, 비밀번호, 소셜 로그인, 2단계 인증 | 12 |
 | §5 세션과 토큰 | `references/05-session-token.md` | 쿠키, 세션, JWT, 토큰 저장 | 12 |
-| §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 10 |
-| §7 비밀값 관리 | `references/07-secrets.md` | API 키, .env, 비밀값 유출 | 8 |
+| §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 11 |
+| §7 비밀값 관리 | `references/07-secrets.md` | API 키, .env, 비밀값 유출 | 9 |
 | §8 개인정보 보호 | `references/08-privacy-kr.md` | 개인정보 수집·저장·마스킹·외부 전송·파기 (국내법) | 16 |
 | §9 암호화 | `references/09-cryptography.md` | 해시, 암호화, 랜덤 토큰 | 4 |
 | §10 웹 브라우저 보안 (헤더·CSP·CORS·CSRF) | `references/10-browser-security.md` | 보안 헤더, CSP, CORS, CSRF | 15 |
 | §11 API 보안 | `references/11-api.md` | API 설계, 레이트 리밋, 웹훅 | 8 |
-| §12 파일 업로드 | `references/12-file-upload.md` | 파일·이미지 업로드 | 9 |
+| §12 파일 업로드 | `references/12-file-upload.md` | 파일·이미지 업로드 | 10 |
 | §13 오류 처리와 로깅 | `references/13-errors-logging.md` | 오류 메시지, 로그, 알림 | 11 |
-| §14 의존성과 공급망 | `references/14-supply-chain.md` | 패키지 추가, 취약점 검사, CI | 10 |
+| §14 의존성과 공급망 | `references/14-supply-chain.md` | 패키지 추가, 취약점 검사, CI | 11 |
 | §15 인프라·배포 (Cloudflare 등) | `references/15-infra-deploy.md` | 배포, 프록시·CDN(Cloudflare), 서버 설정 | 17 |
 | §16 자동화 공격, AI 크롤러, LLM과 개발 에이전트 | `references/16-ai-automation.md` | 봇·AI 크롤러, 서비스 속 LLM·RAG, 코딩 에이전트·MCP, OWASP LLM/에이전트 2026 | 36 |
 | §17 배포 전 체크리스트 | `references/17-predeploy-checklist.md` | 배포 전 점검 (전체 확인표) | 30 |

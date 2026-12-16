@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.9.md` §2 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.10.md` §2 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 2. 설계 단계: 위협 모델링
 

@@ -1,6 +1,8 @@
 # 보안 개발 가이드 · 웹, API, AI
 
-v1.9 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+v1.10 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+
+v1.10에서는 §6에 권한 기본 거부, §7에 Docker 빌드 인자 비밀값 금지, §12에 업로드 인증과 서버가 정하는 소유자, §14에 CI 배포의 OIDC 단기 자격증명을 추가하고, §7 비밀 파일 제외 항목에 이미 추적 중인 파일의 추적 해제, §11 웹훅 항목에 서명을 주지 않는 콜백의 발신자 확인, §13 남기지 말 것에 쿼리·폼 파라미터 전체를 덧붙였다.
 
 v1.9에서는 §4에 로그인 없이 링크·접근 코드로 들어오는 기능, §13에 나중에 다툼이 생길 수 있는 사용자 행위 기록을 추가하고, §6 상태 변경 항목에 끝난 상태의 변경 거부, §15 개발용 우회 항목에 테스트용 분기를 덧붙였다.
 
@@ -206,6 +208,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 
 - [ ] **[필수]** **모든 요청마다 서버에서** "이 사용자가 이 리소스에 이 작업을 할 수 있는가"를 확인한다.  
   **판단 근거** 인증된 사용자도 모든 자원에 접근할 권한은 없다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [ ] **[필수]** 권한은 기본으로 거부한다. 프레임워크 설정에서 모든 경로에 로그인을 요구하고, 로그인·외부 콜백·공개 페이지처럼 열어야 하는 경로만 목록으로 연다. 전체를 열어 두고(`permitAll()` 등) 서비스 코드마다 권한을 확인하는 구조로 두지 않는다.  
+  **판단 근거** 전부 열어 두고 필요한 곳만 막는 방식은 개발이 빠르지만, 확인 코드를 하나만 빠뜨려도 그 API는 아무 경고 없이 공개된다. 예전에는 아무도 모르는 경로로 남기도 했지만, 지금은 봇과 AI 크롤러가 공개된 경로를 자동으로 훑기 때문에 빠진 곳이 금방 드러난다(§16.1·§16.2). 기본값이 거부면 확인을 잊어도 "열림"이 아니라 "안 됨"으로 드러난다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) (Deny by Default)
 - [ ] **[필수]** ID만 바꿔서 남의 데이터를 보는 공격(IDOR)을 막는다:  
   **판단 근거** 식별자는 소유권을 증명하지 않는다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
   ```js
@@ -237,8 +241,10 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 
 - [ ] **[필수]** API 키·DB 비밀번호·서명 키를 코드에 쓰지 않는다. 환경변수나 비밀 관리 서비스(AWS Secrets Manager, Vault, Doppler, 1Password 등)를 쓴다.  
   **판단 근거** 코드 복사본과 빌드 기록에 비밀이 남는다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 비밀 환경 파일과 개인키는 버전 관리에서 제외한다. 예제에는 실제 값이 없어야 한다.  
-  **판단 근거** 실수로 스테이징한 파일이 이력에 영구히 남을 수 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+- [ ] **[필수]** 비밀 환경 파일과 개인키는 버전 관리에서 제외한다. 예제에는 실제 값이 없어야 한다. 이미 추적 중인 파일은 `.gitignore`에 넣어도 제외되지 않으므로 `git rm --cached`로 추적을 끊고 `git ls-files`로 남아 있지 않은지 확인한다.  
+  **판단 근거** 실수로 스테이징한 파일이 이력에 영구히 남을 수 있다. `.gitignore`에 적어 두고도 설정 파일이 계속 커밋되는 경우가 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · [gitignore](https://git-scm.com/docs/gitignore)
+- [ ] **[필수]** Docker 빌드 인자(`ARG`)나 `ENV`로 비밀값을 넣지 않는다. 빌드에 필요하면 빌드 비밀 마운트(`RUN --mount=type=secret`)를 쓰고, 실행에 필요하면 실행할 때 비밀 관리 서비스에서 주입한다.  
+  **판단 근거** 빌드 인자와 환경변수는 최종 이미지에 남아, 이미지를 받을 수 있는 사람은 모두 볼 수 있다. · [Docker](https://docs.docker.com/build/building/secrets/)
 - [ ] **[필수]** 실수로 커밋했다면 **히스토리에서 지우는 것으로 끝내지 말고 키를 즉시 폐기·재발급**한다.  
   **판단 근거** 이미 복제된 키는 이력 삭제로 회수되지 않는다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 - [ ] **[필수]** 프런트엔드 번들에 들어가는 값은 전부 공개된 것으로 간주한다 (`VITE_`, `NEXT_PUBLIC_` 접두사 변수 등).  
@@ -389,8 +395,8 @@ X-Frame-Options: DENY
   **판단 근거** 화면에 표시하지 않은 필드도 응답에서 읽을 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
 - [ ] **[필수]** 목록 API는 페이지 크기 상한을 둔다 (`?limit=1000000` 방지).  
   **판단 근거** 한 요청이 DB와 메모리를 고갈시킬 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
-- [ ] **[필수]** 웹훅은 제공자 규격에 따라 원문 서명 등 발신 증명을 검증한다. 지원 시 시간 범위를 확인하고 이벤트 ID로 중복 반영을 막는다.  
-  **판단 근거** 위조·반복 이벤트가 결제나 권한을 변경할 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [ ] **[필수]** 웹훅은 제공자 규격에 따라 원문 서명 등 발신 증명을 검증한다. 지원 시 시간 범위를 확인하고 이벤트 ID로 중복 반영을 막는다. 서명을 제공하지 않는 콜백은 발신자를 따로 확인한다. 제공사가 조회 API를 주면 콜백 내용 대신 조회 결과를 쓰고, 없으면 공유 비밀이나 발신 IP 제한을 쓴다. 콜백 주소는 HTTPS로 둔다.  
+  **판단 근거** 위조·반복 이벤트가 결제나 권한을 변경할 수 있다. 콜백 내용만 믿으면 위조 요청이 처리 결과를 바꾼다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) · [API10](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/)
 - [ ] **[필수]** 결제·포인트 작업은 사용자·작업·요청 내용에 멱등성 키를 결합하고 원자적으로 중복을 차단한다. 같은 키로 다른 내용이 오면 거부한다.  
   **판단 근거** 재시도와 동시 요청으로 이중 차감이 발생할 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
 - [ ] **[필수]** GraphQL 사용 시 복잡도·깊이·배치 크기를 제한하고 필드별 권한을 확인한다.  
@@ -404,6 +410,8 @@ X-Frame-Options: DENY
 
 - [ ] **[필수]** 허용 확장자·매직 바이트를 대조하고 제한된 환경에서 실제 형식 파서로 검증한다. 클라이언트 MIME은 참고만 한다.  
   **판단 근거** 파일 앞부분이 일치해도 전체 구조나 내용이 안전하다는 보장은 없다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [ ] **[필수]** 업로드는 인증된 사용자만 하게 하고, 파일 소유자와 공개 범위는 요청값이 아니라 서버가 로그인 정보로 정한다. 로그인 없이 받아야 하는 업로드(링크로 받는 제출 등)는 §4의 링크·접근 코드 기준으로 대상과 묶는다.  
+  **판단 근거** 누구나 올릴 수 있으면 저장소가 악성 파일 유포나 무료 파일 보관에 쓰이고, 소유자를 요청값으로 받으면 다른 사람의 파일로 끼워 넣을 수 있다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) (Only allow authorized users to upload files)
 - [ ] **[필수]** 허용 형식을 최소로 둔다 (예: JPEG, PNG만). SVG·HTML은 스크립트가 들어갈 수 있으므로 허용하지 않거나 별도 처리.  
   **판단 근거** 브라우저가 문서 안의 능동 콘텐츠를 실행할 수 있다. · [File_Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
 - [ ] **[필수]** 크기 제한 (요청 단위, 파일 단위, 이미지 픽셀 수 단위 — 압축 폭탄 방지).  
@@ -440,8 +448,8 @@ X-Frame-Options: DENY
   **판단 근거** 사건의 주체·시점·영향 범위를 재구성해야 한다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [ ] **[필수]** 동의·서명·제출·취소처럼 나중에 "하지 않았다"고 다툴 수 있는 사용자 행위는 누가·언제·무엇을(대상과 내용 요약)·어디서(접속 IP, 기기) 했는지 기록하고, 기록은 고칠 수 없게 보관한다.  
   **판단 근거** 행위 기록이 없거나 고칠 수 있으면 부인(Repudiation)에 반박할 근거가 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.1·16.3.3·16.4.2)
-- [ ] **[필수]** 남기지 말 것: 비밀번호, 토큰, 세션 ID, API 키, 카드번호, 주민번호, 요청 본문 전체.  
-  **판단 근거** 로그 검색 권한이 계정 접근 권한으로 변할 수 있다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+- [ ] **[필수]** 남기지 말 것: 비밀번호, 토큰, 세션 ID, API 키, 카드번호, 주민번호, 요청 본문·쿼리·폼 파라미터 전체. 파라미터가 필요하면 필요한 값만 골라 남기거나 마스킹한다.  
+  **판단 근거** 로그 검색 권한이 계정 접근 권한으로 변할 수 있다. 파라미터를 통째로 남기면 개인정보가 로그에 쌓인다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.5)
 - [ ] **[권장]** 로그에 요청 ID를 넣어 추적할 수 있게 한다.  
   **판단 근거** 분산 호출의 원인 추적 시간을 줄인다. 기존 추적 ID를 활용할 수 있다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [ ] **[필수]** 로그별 개인정보 포함 여부와 법정 보존 기간을 확인하고 만료 시 삭제한다.  
@@ -473,6 +481,8 @@ X-Frame-Options: DENY
   **판단 근거** 초기 결함 노출을 줄이지만 보안 패치 지연도 위험하다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** GitHub Actions는 버전 태그 대신 커밋 SHA로 고정하고, 워크플로 권한(`permissions:`)을 최소로 둔다.  
   **판단 근거** 변경 가능한 태그와 쓰기 권한이 결합되면 배포물까지 바뀔 수 있다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
+- [ ] **[권장]** CI에서 클라우드로 배포할 때는 장기 액세스 키를 저장소 비밀값으로 두지 않고, OIDC로 작업마다 단기 자격증명을 받는다.  
+  **판단 근거** 장기 키는 유출되면 폐기할 때까지 계속 쓰이고, OIDC 자격증명은 한 작업 동안만 유효하다. · [GitHub OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect)
 - [ ] **[권장]** Docker 베이스 이미지는 공식·최소 이미지(distroless, alpine, slim)를 쓰고 정기적으로 갱신한다.  
   **판단 근거** 불필요한 구성 요소를 줄인다. 런타임 호환성과 패치 지원을 함께 본다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 

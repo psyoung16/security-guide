@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.9.md` §11 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.10.md` §11 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 11. API 보안
 
@@ -10,8 +10,8 @@
   **판단 근거** 화면에 표시하지 않은 필드도 응답에서 읽을 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
 - [ ] **[필수]** 목록 API는 페이지 크기 상한을 둔다 (`?limit=1000000` 방지).  
   **판단 근거** 한 요청이 DB와 메모리를 고갈시킬 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
-- [ ] **[필수]** 웹훅은 제공자 규격에 따라 원문 서명 등 발신 증명을 검증한다. 지원 시 시간 범위를 확인하고 이벤트 ID로 중복 반영을 막는다.  
-  **판단 근거** 위조·반복 이벤트가 결제나 권한을 변경할 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [ ] **[필수]** 웹훅은 제공자 규격에 따라 원문 서명 등 발신 증명을 검증한다. 지원 시 시간 범위를 확인하고 이벤트 ID로 중복 반영을 막는다. 서명을 제공하지 않는 콜백은 발신자를 따로 확인한다. 제공사가 조회 API를 주면 콜백 내용 대신 조회 결과를 쓰고, 없으면 공유 비밀이나 발신 IP 제한을 쓴다. 콜백 주소는 HTTPS로 둔다.  
+  **판단 근거** 위조·반복 이벤트가 결제나 권한을 변경할 수 있다. 콜백 내용만 믿으면 위조 요청이 처리 결과를 바꾼다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) · [API10](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/)
 - [ ] **[필수]** 결제·포인트 작업은 사용자·작업·요청 내용에 멱등성 키를 결합하고 원자적으로 중복을 차단한다. 같은 키로 다른 내용이 오면 거부한다.  
   **판단 근거** 재시도와 동시 요청으로 이중 차감이 발생할 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
 - [ ] **[필수]** GraphQL 사용 시 복잡도·깊이·배치 크기를 제한하고 필드별 권한을 확인한다.  

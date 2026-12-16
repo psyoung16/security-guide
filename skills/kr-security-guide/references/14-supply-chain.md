@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.9.md` §14 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.10.md` §14 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 14. 의존성과 공급망
 
@@ -20,5 +20,7 @@
   **판단 근거** 초기 결함 노출을 줄이지만 보안 패치 지연도 위험하다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
 - [ ] **[필수]** GitHub Actions는 버전 태그 대신 커밋 SHA로 고정하고, 워크플로 권한(`permissions:`)을 최소로 둔다.  
   **판단 근거** 변경 가능한 태그와 쓰기 권한이 결합되면 배포물까지 바뀔 수 있다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
+- [ ] **[권장]** CI에서 클라우드로 배포할 때는 장기 액세스 키를 저장소 비밀값으로 두지 않고, OIDC로 작업마다 단기 자격증명을 받는다.  
+  **판단 근거** 장기 키는 유출되면 폐기할 때까지 계속 쓰이고, OIDC 자격증명은 한 작업 동안만 유효하다. · [GitHub OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect)
 - [ ] **[권장]** Docker 베이스 이미지는 공식·최소 이미지(distroless, alpine, slim)를 쓰고 정기적으로 갱신한다.  
   **판단 근거** 불필요한 구성 요소를 줄인다. 런타임 호환성과 패치 지원을 함께 본다. · [Software_Supply_Chain_Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html)
