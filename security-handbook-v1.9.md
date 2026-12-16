@@ -1,6 +1,8 @@
 # 보안 개발 가이드 · 웹, API, AI
 
-v1.8 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+v1.9 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+
+v1.9에서는 §4에 로그인 없이 링크·접근 코드로 들어오는 기능, §13에 나중에 다툼이 생길 수 있는 사용자 행위 기록을 추가하고, §6 상태 변경 항목에 끝난 상태의 변경 거부, §15 개발용 우회 항목에 테스트용 분기를 덧붙였다.
 
 v1.8에서는 미국 NIST SSDF(SP 800-218 v1.1)를 기준에 추가하고, §14에 취약점 조치 기한, §15에 안전한 기본 설정, §18 회고에 같은 유형 취약점 제거를 반영했다.
 
@@ -157,6 +159,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 같은 이메일이 재할당되거나 여러 발급자에서 쓰일 수 있다. · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)
 - [ ] **[필수]** 비밀번호 재설정 토큰: 1회용, 짧은 만료(15~60분), 해시해서 저장, 사용 후 기존 세션 모두 종료.  
   **판단 근거** 재설정 링크가 반복 사용되면 새 비밀번호도 보호하지 못한다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [ ] **[필수]** 로그인 없이 링크나 접근 코드로 들어오는 기능(문자·메일로 보낸 동의·설문·서명·예약 확인 링크)은 코드를 서버에서 대상(사람·문서)과 묶어 확인하고, 추측할 수 없게 만들고(64비트 이상 무작위 권장), 시도 횟수를 제한하고, 사용한 뒤나 기한이 지나면 무효로 한다. 링크 하나로 법적·금전적 효력이 있는 행위가 끝나면 휴대폰 인증 같은 본인 확인을 추가한다.  
+  **판단 근거** 링크가 전달·유출되거나 코드를 대입하면 다른 사람 이름으로 행위가 남는다. 코드가 대상과 묶여 있지 않으면 다른 건에도 쓰인다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (6.6.2·6.6.3·6.4.1)
 - [ ] **[필수]** 기본 계정·기본 비밀번호를 남겨 두지 않는다.  
   **판단 근거** 공통 초기 자격증명이 남으면 인증이 무력화된다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [ ] **[필수]** 인증을 IdP에 맡겼는데 특정 기능(관리자, 승인, 대량 내보내기)에 MFA 같은 인증 강도가 필요하면, IdP가 돌려준 정보(OIDC `acr`·`amr`, 인증 시각)로 앱이 직접 확인한다.  
@@ -220,8 +224,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 정책 누락을 줄이되 업무별 판단은 도메인 계층에 둘 수 있다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [ ] **[권장]** 추측하기 어려운 ID(UUID, 랜덤 ID)를 쓴다. 단, 이것은 보조 수단이며 권한 확인을 대신하지 않는다.  
   **판단 근거** 순차 탐색을 어렵게 하지만 유출된 ID에는 효과가 없다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
-- [ ] **[필수]** 상태 변경(결제, 승인, 삭제)은 현재 상태를 확인하고 원자적으로 처리한다 (경쟁 조건 방지: `UPDATE ... WHERE status = 'pending'` 후 변경된 행 수 확인).  
-  **판단 근거** 동시 승인·차감이 중복되면 사후 복구가 어렵다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [ ] **[필수]** 상태 변경(결제, 승인, 삭제)은 현재 상태를 확인하고 원자적으로 처리한다 (경쟁 조건 방지: `UPDATE ... WHERE status = 'pending'` 후 변경된 행 수 확인). 완료·취소처럼 끝난 상태에서는 이후 변경을 거부하고, 정해진 단계를 건너뛰지 못하게 한다.  
+  **판단 근거** 동시 승인·차감이 중복되면 사후 복구가 어렵다. 끝난 건이 다시 바뀌면 이미 확정된 결과가 뒤집힌다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (2.3.1)
 - [ ] **[필수]** 상태를 확인한 뒤 외부 시스템을 호출하는 작업(승인 요청, 결제 요청, 발송)은 호출 **전에** 행 잠금이나 상태 선점(`UPDATE ... SET status = 'sending' WHERE status = 'draft'`)으로 한 요청만 진행시키고, 외부에서 받은 문서·거래 ID에는 유일 제약을 둔다. 화면의 버튼 잠금만으로 막지 않는다.  
   **판단 근거** 확인과 외부 호출 사이에 같은 요청이 겹치면 외부 시스템에 두 건이 남고, 되돌릴 수 있는지는 외부 시스템에 달린다. · [Transaction_Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (15.4.2·2.3.3)
 - [ ] **[필수]** 다른 사용자·조직과 권한 회수 계정으로 거부를 검증한다. 정책상 403 또는 404와 함께 데이터·이벤트 무변경도 확인한다.  
@@ -434,6 +438,8 @@ X-Frame-Options: DENY
 ### 로깅
 - [ ] **[필수]** 남길 것: 로그인 성공·실패, 권한 거부, 관리자 작업, 개인정보 조회·다운로드, 설정 변경, 입력 검증 실패 급증.  
   **판단 근거** 사건의 주체·시점·영향 범위를 재구성해야 한다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+- [ ] **[필수]** 동의·서명·제출·취소처럼 나중에 "하지 않았다"고 다툴 수 있는 사용자 행위는 누가·언제·무엇을(대상과 내용 요약)·어디서(접속 IP, 기기) 했는지 기록하고, 기록은 고칠 수 없게 보관한다.  
+  **판단 근거** 행위 기록이 없거나 고칠 수 있으면 부인(Repudiation)에 반박할 근거가 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.1·16.3.3·16.4.2)
 - [ ] **[필수]** 남기지 말 것: 비밀번호, 토큰, 세션 ID, API 키, 카드번호, 주민번호, 요청 본문 전체.  
   **판단 근거** 로그 검색 권한이 계정 접근 권한으로 변할 수 있다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [ ] **[권장]** 로그에 요청 ID를 넣어 추적할 수 있게 한다.  
@@ -475,7 +481,7 @@ X-Frame-Options: DENY
 ## 15. 인프라·배포 (Cloudflare 등)
 
 ### 공통
-- [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인). 아이디만으로 로그인·테스트 계정 전환 같은 개발용 로그인은 화면에서 숨기는 것으로 끝내지 말고, 운영 프로필이면 설정값과 관계없이 **서버가** 거부하는지 확인한다.  
+- [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인). 아이디만으로 로그인·테스트 계정 전환 같은 개발용 로그인은 화면에서 숨기는 것으로 끝내지 말고, 운영 프로필이면 설정값과 관계없이 **서버가** 거부하는지 확인한다. 요청값이 특정 문자열(`TEST`, `INVALID`)이면 다르게 처리하는 테스트용 분기와 테스트 데이터를 넣는 초기화 코드도 운영 빌드에 남기지 않는다.  
   **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있고, 운영 설정 실수 하나로 다른 사람으로 로그인할 수 있게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.2·15.2.3)
 - [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
   **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)

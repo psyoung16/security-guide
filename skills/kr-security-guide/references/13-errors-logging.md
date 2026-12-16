@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.8.md` §13 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.9.md` §13 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 13. 오류 처리와 로깅
 
@@ -15,6 +15,8 @@
 ### 로깅
 - [ ] **[필수]** 남길 것: 로그인 성공·실패, 권한 거부, 관리자 작업, 개인정보 조회·다운로드, 설정 변경, 입력 검증 실패 급증.  
   **판단 근거** 사건의 주체·시점·영향 범위를 재구성해야 한다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+- [ ] **[필수]** 동의·서명·제출·취소처럼 나중에 "하지 않았다"고 다툴 수 있는 사용자 행위는 누가·언제·무엇을(대상과 내용 요약)·어디서(접속 IP, 기기) 했는지 기록하고, 기록은 고칠 수 없게 보관한다.  
+  **판단 근거** 행위 기록이 없거나 고칠 수 있으면 부인(Repudiation)에 반박할 근거가 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.1·16.3.3·16.4.2)
 - [ ] **[필수]** 남기지 말 것: 비밀번호, 토큰, 세션 ID, API 키, 카드번호, 주민번호, 요청 본문 전체.  
   **판단 근거** 로그 검색 권한이 계정 접근 권한으로 변할 수 있다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [ ] **[권장]** 로그에 요청 ID를 넣어 추적할 수 있게 한다.  

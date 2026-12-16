@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.8.md` §17 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.9.md` §17 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 17. 배포 전 체크리스트
 

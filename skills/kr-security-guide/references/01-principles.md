@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.8.md` §1 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.9.md` §1 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 1. 기본 원칙
 

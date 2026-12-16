@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.8.md` §4 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.9.md` §4 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 4. 인증 (로그인)
 
@@ -20,6 +20,8 @@
   **판단 근거** 같은 이메일이 재할당되거나 여러 발급자에서 쓰일 수 있다. · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)
 - [ ] **[필수]** 비밀번호 재설정 토큰: 1회용, 짧은 만료(15~60분), 해시해서 저장, 사용 후 기존 세션 모두 종료.  
   **판단 근거** 재설정 링크가 반복 사용되면 새 비밀번호도 보호하지 못한다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [ ] **[필수]** 로그인 없이 링크나 접근 코드로 들어오는 기능(문자·메일로 보낸 동의·설문·서명·예약 확인 링크)은 코드를 서버에서 대상(사람·문서)과 묶어 확인하고, 추측할 수 없게 만들고(64비트 이상 무작위 권장), 시도 횟수를 제한하고, 사용한 뒤나 기한이 지나면 무효로 한다. 링크 하나로 법적·금전적 효력이 있는 행위가 끝나면 휴대폰 인증 같은 본인 확인을 추가한다.  
+  **판단 근거** 링크가 전달·유출되거나 코드를 대입하면 다른 사람 이름으로 행위가 남는다. 코드가 대상과 묶여 있지 않으면 다른 건에도 쓰인다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (6.6.2·6.6.3·6.4.1)
 - [ ] **[필수]** 기본 계정·기본 비밀번호를 남겨 두지 않는다.  
   **판단 근거** 공통 초기 자격증명이 남으면 인증이 무력화된다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [ ] **[필수]** 인증을 IdP에 맡겼는데 특정 기능(관리자, 승인, 대량 내보내기)에 MFA 같은 인증 강도가 필요하면, IdP가 돌려준 정보(OIDC `acr`·`amr`, 인증 시각)로 앱이 직접 확인한다.  

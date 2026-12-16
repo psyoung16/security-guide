@@ -1,6 +1,6 @@
 # kr-security-guide · 대한민국 보안 개발 가이드
 
-웹·API·AI 서비스를 만들 때 옆에 두고 보는 보안 체크리스트입니다. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API Security 2023, LLM·Agentic Applications 2026, ASVS 5.0)를 기준으로 개발 보안 항목을 [필수]/[권장]으로 정리했습니다.
+웹·API·AI 서비스를 만들 때 옆에 두고 보는 보안 체크리스트입니다. 개인정보 보호법·안전성 확보조치 기준 고시·AI 기본법과 OWASP(Top 10 2025, API Security 2023, LLM·Agentic Applications 2026, ASVS 5.0), 미국 NIST(SSDF, SP 800-63)·CISA(KEV)를 기준으로 개발 보안 항목을 [필수]/[권장]으로 정리했습니다.
 
 사람이 읽는 문서이면서, **Claude·Codex·Gemini 등 여러 AI 코딩 도구에서 쓰는 스킬**로도 동작합니다. 스킬은 [Agent Skills 공개 표준](https://agentskills.io)(`SKILL.md`)을 따릅니다.
 
@@ -14,11 +14,13 @@
 
 온프레미스 설치, 폐쇄망, 테넌트 격리, 바이브코딩에 맞는 점검 예시는 [핸드북 §2](skills/kr-security-guide/references/02-threat-modeling.md)에 있습니다.
 
+**기준의 역할:** 법적 의무는 국내 법령과 개인정보보호위원회 안내를 따릅니다. 취약점 데이터와 개발 보안 표준은 미국(NIST·CISA)과 OWASP가 가장 체계적으로 공개·갱신하고 있어 기술 판단의 근거로 씁니다. 둘이 다르면 국내 법령이 우선합니다. 출처별 갱신 상태는 `references/vuln-sources.md`와 핸드북 §19.1에 적어 둡니다.
+
 ## 구성
 
 ```
 security-guide/
-├── security-handbook-v1.8.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
+├── security-handbook-v1.9.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
 ├── skills/kr-security-guide/        ← 표준 스킬 (모든 도구 공통)
 │   ├── SKILL.md                     ← 작업 절차 + 섹션 지도
 │   ├── references/                  ← 섹션별 분할본, 법령 역색인 (자동 생성)
