@@ -28,8 +28,8 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 4. 해당 없음과 예외는 조건과 사유를 남긴다 (`00-overview.md` 규칙).
 
 ### 3. 사고 대응 (유출·침해 발생)
-1. `references/18-incident-response-kr.md`의 순서대로 안내한다: 확인·증거 보존 → 차단 → 복구 → 통지·신고 → 회고.
-2. 개인정보 유출이면 통지·신고 대상인지(인원, 정보 종류, 원인)와 기한을 먼저 짚는다.
+1. `references/18-incident-response-kr.md`에 따라 인지 시각을 기록하고, 증거 보존·피해 차단과 동시에 통지·신고 판단을 시작한다. 복구와 회고는 진행 상황에 맞춰 수행한다.
+2. 정보주체에 대한 가능성 통지, 유출등 사실 통지, 기관 신고의 요건과 기산점을 각각 확인한다.
 3. 신고 기준·기한은 반드시 현행 시행령과 개인정보보호위원회 안내로 다시 확인하라고 함께 말한다.
 
 ### 4. 취약점 동향 확인 (의존성·최근 사고)
@@ -48,7 +48,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 ## 섹션 지도
 
 <!-- sections:start (scripts/split.py가 갱신) -->
-기준 원본: security-handbook-v1.4.md (v1.4, 2026-12-16 검토)
+기준 원본: security-handbook-v1.5.md (v1.5, 2026-12-16 검토)
 
 | 섹션 | 파일 | 언제 읽나 | 체크 항목 |
 |---|---|---|---|
@@ -59,7 +59,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 | §5 세션과 토큰 | `references/05-session-token.md` | 쿠키, 세션, JWT, 토큰 저장 | 12 |
 | §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 8 |
 | §7 비밀값 관리 | `references/07-secrets.md` | API 키, .env, 비밀값 유출 | 8 |
-| §8 개인정보 보호 | `references/08-privacy-kr.md` | 개인정보 수집·저장·마스킹·외부 전송·파기 (국내법) | 14 |
+| §8 개인정보 보호 | `references/08-privacy-kr.md` | 개인정보 수집·저장·마스킹·외부 전송·파기 (국내법) | 16 |
 | §9 암호화 | `references/09-cryptography.md` | 해시, 암호화, 랜덤 토큰 | 4 |
 | §10 웹 브라우저 보안 (헤더·CSP·CORS·CSRF) | `references/10-browser-security.md` | 보안 헤더, CSP, CORS, CSRF | 15 |
 | §11 API 보안 | `references/11-api.md` | API 설계, 레이트 리밋, 웹훅 | 8 |

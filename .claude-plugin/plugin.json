@@ -1,6 +1,6 @@
 {
   "name": "kr-security-guide",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "대한민국 서비스용 웹·API·AI 보안 개발 가이드 (개인정보 보호법·AI 기본법·OWASP 2025/2026, 표준 검증표 40개)",
   "keywords": ["security", "korea", "privacy", "pipa", "owasp", "checklist"],
   "license": "UNLICENSED"
