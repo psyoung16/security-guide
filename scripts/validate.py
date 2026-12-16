@@ -61,7 +61,7 @@ for f in [SKILL / "SKILL.md", ROOT / "AGENTS.md", ROOT / "adapters" / "AGENTS.sn
 
 r = subprocess.run([sys.executable, str(ROOT / "scripts" / "split.py"), "--check"], capture_output=True, text=True)
 if r.returncode != 0:
-    errors.append("자동 생성 파일이 최신이 아닙니다 → python3 scripts/split.py\n" + r.stdout)
+    errors.append("자동 생성 파일이 최신이 아닙니다 → python3 scripts/split.py\n" + r.stdout + r.stderr)
 
 # ── 표준 버전 일치와 검토일 ─────────────────────
 handbooks = sorted(ROOT.glob("security-handbook-v*.md"), key=lambda p: [int(x) for x in re.findall(r"\d+", p.stem)])

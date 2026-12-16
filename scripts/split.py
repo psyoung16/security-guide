@@ -207,7 +207,11 @@ def build(check=False):
 
     skill_md = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     block = "<!-- sections:start (scripts/split.py가 갱신) -->\n" + f"기준 원본: {version_label}\n\n" + "\n".join(table) + "\n<!-- sections:end -->"
-    new_skill = re.sub(r"<!-- sections:start.*?<!-- sections:end -->", lambda _: block, skill_md, flags=re.S)
+    starts = list(re.finditer(r"^<!-- sections:start[^\n]*-->$", skill_md, re.M))
+    ends = list(re.finditer(r"^<!-- sections:end -->$", skill_md, re.M))
+    if len(starts) != 1 or len(ends) != 1 or starts[0].end() > ends[0].start():
+        sys.exit("SKILL.md: 섹션 지도 시작·끝 표식이 순서대로 한 쌍 있어야 합니다")
+    new_skill = skill_md[:starts[0].start()] + block + skill_md[ends[0].end():]
 
     stale = []
     for name, content in files.items():
