@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.10.md` §16 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.11.md` §16 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 16. 자동화 공격, AI 크롤러, LLM과 개발 에이전트
 

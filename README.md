@@ -22,7 +22,7 @@
 
 ```
 security-guide/
-├── security-handbook-v1.10.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
+├── security-handbook-v1.11.md        ← 원본 (사람이 읽고 편집하는 유일한 파일)
 ├── skills/kr-security-guide/        ← 표준 스킬 (모든 도구 공통)
 │   ├── SKILL.md                     ← 작업 절차 + 섹션 지도
 │   ├── references/                  ← 섹션별 분할본, 법령 역색인 (자동 생성)

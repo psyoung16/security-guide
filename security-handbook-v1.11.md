@@ -1,6 +1,8 @@
 # 보안 개발 가이드 · 웹, API, AI
 
-v1.10 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+v1.11 · 2026-12-16 검토 · 검토 주기 1개월 · 다음 정기 검토 2027-01-16
+
+v1.11에서는 §6에 클라이언트가 보낸 값으로 인증·권한을 주지 않기와 조직·사이트 범위 값의 소속 확인, §15에 API 문서·모니터링 엔드포인트의 운영 노출 차단을 추가하고, §7 키 분리 항목에 서비스별 클라우드 키를 덧붙였다. 겹치던 항목도 정리했다(조직 범위 확인을 IDOR 항목에, 로그 비밀값을 §13에 합치고, 세션·MFA·만료는 한 섹션에만 둠).
 
 v1.10에서는 §6에 권한 기본 거부, §7에 Docker 빌드 인자 비밀값 금지, §12에 업로드 인증과 서버가 정하는 소유자, §14에 CI 배포의 OIDC 단기 자격증명을 추가하고, §7 비밀 파일 제외 항목에 이미 추적 중인 파일의 추적 해제, §11 웹훅 항목에 서명을 주지 않는 콜백의 발신자 확인, §13 남기지 말 것에 쿼리·폼 파라미터 전체를 덧붙였다.
 
@@ -155,7 +157,7 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 응답 차이가 회원 명단을 드러낼 수 있다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [ ] **[필수]** NIST 기준을 채택할 때 단일 인증은 최소 15자, 항상 MFA와 함께 쓸 때만 최소 8자까지 허용한다. 유출·흔한 비밀번호를 거부하고 침해 근거 없이 주기적 변경을 강제하지 않는다.  
   **판단 근거** 단일 인증은 비밀번호 유출·추측을 보완할 독립 요소가 없다. · [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html)
-- [ ] **[필수]** 운영 관리자와 클라우드 특권 계정은 MFA를 강제한다. 피싱 방지형 패스키나 보안 키를 우선하고 복구 경로도 보호한다.  
+- [ ] **[필수]** 운영 관리자 계정은 MFA를 강제한다(클라우드 특권 계정은 §15). 피싱 방지형 패스키나 보안 키를 우선하고 복구 경로도 보호한다.  
   **판단 근거** 관리자 계정 하나로 전체 데이터에 접근할 수 있다. · [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html)
 - [ ] **[필수]** OIDC는 서명·발급자·대상·만료를 검증하고 (iss, sub)로 식별한다. 기존 계정 연결 전 재인증한다. 코드 흐름은 PKCE를 사용하고 요청에 결합한 state와 사용한 nonce를 확인한다.  
   **판단 근거** 같은 이메일이 재할당되거나 여러 발급자에서 쓰일 수 있다. · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)
@@ -182,7 +184,7 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 브라우저에서만 지우면 복제한 세션이 남는다. · [Session_Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 - [ ] **[필수]** 세션·토큰에 만료가 있다 (유휴 만료 + 절대 만료).  
   **판단 근거** 방치된 기기와 장기간 재사용되는 자격증명의 노출 기간을 제한한다. · [Session_Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 세션·액세스 토큰은 URL에 넣지 않는다. 일회성 복구 링크는 짧게 만료하고 로그에서 제외하며 교환 후 깨끗한 URL로 이동한다.  
+- [ ] **[필수]** 세션·액세스 토큰은 URL에 넣지 않는다. 링크로 보내는 일회성 토큰(§4)은 로그에서 제외하고, 교환 후 깨끗한 URL로 이동한다.  
   **판단 근거** URL은 방문 기록과 중간 로그에 남는다. · [Session_Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 ### JWT를 사용할 때
 - [ ] **[필수]** 허용한 알고리즘과 신뢰 키로 서명을 검증하고 실패하면 거부한다.  
@@ -208,10 +210,12 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
 
 - [ ] **[필수]** **모든 요청마다 서버에서** "이 사용자가 이 리소스에 이 작업을 할 수 있는가"를 확인한다.  
   **판단 근거** 인증된 사용자도 모든 자원에 접근할 권한은 없다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
-- [ ] **[필수]** 권한은 기본으로 거부한다. 프레임워크 설정에서 모든 경로에 로그인을 요구하고, 로그인·외부 콜백·공개 페이지처럼 열어야 하는 경로만 목록으로 연다. 전체를 열어 두고(`permitAll()` 등) 서비스 코드마다 권한을 확인하는 구조로 두지 않는다.  
+- [ ] **[필수]** 권한은 기본으로 거부한다. 프레임워크 설정에서 모든 경로에 로그인을 요구하고, 로그인·외부 콜백·공개 페이지처럼 열어야 하는 경로만 목록으로 연다. 전체를 열어 두고(`permitAll()` 등) 필요한 곳만 코드에서 막는 구조로 두지 않는다.  
   **판단 근거** 전부 열어 두고 필요한 곳만 막는 방식은 개발이 빠르지만, 확인 코드를 하나만 빠뜨려도 그 API는 아무 경고 없이 공개된다. 예전에는 아무도 모르는 경로로 남기도 했지만, 지금은 봇과 AI 크롤러가 공개된 경로를 자동으로 훑기 때문에 빠진 곳이 금방 드러난다(§16.1·§16.2). 기본값이 거부면 확인을 잊어도 "열림"이 아니라 "안 됨"으로 드러난다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) (Deny by Default)
-- [ ] **[필수]** ID만 바꿔서 남의 데이터를 보는 공격(IDOR)을 막는다:  
-  **판단 근거** 식별자는 소유권을 증명하지 않는다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [ ] **[필수]** 클라이언트가 보내는 값(헤더, 쿠키, 요청 파라미터)만 보고 인증된 사용자로 만들거나 권한을 주지 않는다. 일부 리소스를 로그인 없이 공개해야 하면 가짜 인증 객체를 만들지 말고 비로그인 상태로 두고, 공개 여부는 그 리소스의 설정(DB 값)으로 판단한다.  
+  **판단 근거** 클라이언트가 보내는 값은 누구나 똑같이 보낼 수 있다. 특정 값을 넣으면 로그인한 것으로 처리하면, 공개하려던 읽기 기능을 넘어 그 역할로 부를 수 있는 모든 기능이 열린다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.3.1)
+- [ ] **[필수]** ID만 바꿔서 남의 데이터를 보는 공격(IDOR)을 막는다. 조직·고객사·사이트를 고르는 값(헤더, 경로의 ID)도 같아서, 요청자가 그 범위에 속하는지 한곳(필터·인터셉터)에서 확인하고 그 값을 쓰는 모든 API에 적용한다:  
+  **판단 근거** 식별자는 소유권을 증명하지 않는다. 범위를 고르는 값만 바꿔 다른 조직의 데이터를 조회하거나 작업을 실행할 수 있고, 가입이 열린 서비스에서는 아무 계정이나 공격에 쓸 수 있다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.4.1)
   ```js
   // 나쁨: 누구든 id만 알면 조회
   db.get('SELECT * FROM orders WHERE id = ?', id)
@@ -220,8 +224,8 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   ```
 - [ ] **[필수]** 관리자 API는 경로를 숨기는 것으로 보호하지 않는다. 미들웨어로 권한을 확인한다.  
   **판단 근거** 관리 주소가 알려져도 일반 사용자의 접근을 차단해야 한다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
-- [ ] **[필수]** 역할·권한을 부여하는 기능도 권한 확인 대상이다. 위임 관리자(하위·고객사 관리자)가 자기보다 높은 역할을 주거나, 맡은 범위 밖 사용자·조직을 바꾸거나, 마지막 최고 관리자를 없애지 못하게 한다. 역할이 바뀌면 기존 세션·토큰에 바로 반영한다.  
-  **판단 근거** 권한 부여 기능이 위임 관리자에게 열리면 스스로 최고 권한을 얻는 경로가 되고, 토큰에 남은 이전 권한은 만료까지 유효하다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.2.1·8.3.2)
+- [ ] **[필수]** 역할·권한을 부여하는 기능도 권한 확인 대상이다. 위임 관리자(하위·고객사 관리자)가 자기보다 높은 역할을 주거나, 맡은 범위 밖 사용자·조직을 바꾸거나, 마지막 최고 관리자를 없애지 못하게 한다. 역할이 바뀐 뒤 기존 세션·토큰 처리는 §5를 따른다.  
+  **판단 근거** 권한 부여 기능이 위임 관리자에게 열리면 스스로 최고 권한을 얻는 경로가 된다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.2.1·8.3.2)
 - [ ] **[필수]** 목록·검색·내보내기·통계 API도 권한 확인 대상이다 (단건 조회만 막고 목록에서 새는 경우가 많음).  
   **판단 근거** 단건 권한 검사만으로는 대량 조회 경로가 보호되지 않는다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [ ] **[권장]** 권한 확인은 한곳(미들웨어·정책 함수)에 모으고, 라우트마다 직접 쓰지 않는다.  
@@ -251,12 +255,10 @@ v1.2에서는 §16.6에 AI 운영 통제를 추가하고 §16.7에서 OWASP의 �
   **판단 근거** 배포된 파일은 누구나 내려받을 수 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 - [ ] **[권장]** 커밋 전 비밀값 검사 도구: gitleaks, trufflehog, GitHub Secret Scanning.  
   **판단 근거** 사람의 누락을 줄인다. 동일한 검사를 CI에서 수행할 수도 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 개발·스테이징·운영 키를 분리하고, 권한 범위를 최소로 한다.  
-  **판단 근거** 개발 환경 침해가 운영 데이터 유출로 이어진다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+- [ ] **[필수]** 개발·스테이징·운영 키를 분리하고, 권한 범위를 최소로 한다. 클라우드 키는 서비스(저장소)마다 따로 발급하고 여러 서비스가 같은 키를 쓰지 않는다.  
+  **판단 근거** 개발 환경 침해가 운영 데이터 유출로 이어진다. 키를 공유하면 한 곳의 유출이 모든 서비스로 번지고, 폐기할 때 모든 서비스가 함께 멈춘다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.3.2)
 - [ ] **[권장]** 키를 주기적으로 교체할 수 있게 만든다 (여러 키를 동시에 받아 주는 구조).  
   **판단 근거** 교체 중 중단을 줄인다. 유출 키는 유예 없이 폐기한다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 로그·오류 메시지·분석 도구에 비밀값이 찍히지 않는지 확인한다.  
-  **판단 근거** 모니터링 시스템의 조회자가 운영 권한을 얻을 수 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 
 ---
 
@@ -387,7 +389,7 @@ X-Frame-Options: DENY
 
 ## 11. API 보안
 
-- [ ] **[필수]** 모든 엔드포인트에 인증·권한 확인이 있는지 목록으로 점검한다. "공개 API"는 의도적으로 표시한다.  
+- [ ] **[필수]** 모든 엔드포인트를 목록으로 뽑아 §6의 공개 경로 목록과 대조한다. "공개 API"는 의도적으로 표시한다.  
   **판단 근거** 새 경로와 구버전이 인증 정책에서 빠지기 쉽다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
 - [ ] **[필수]** **레이트 리밋**: 로그인, 회원가입, 비밀번호 찾기, 인증번호 발송, 파일 업로드, 검색, 내보내기는 특히 엄격하게.  
   **판단 근거** 소수의 요청으로도 고비용 작업이 누적될 수 있다. · [API](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
@@ -448,8 +450,8 @@ X-Frame-Options: DENY
   **판단 근거** 사건의 주체·시점·영향 범위를 재구성해야 한다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [ ] **[필수]** 동의·서명·제출·취소처럼 나중에 "하지 않았다"고 다툴 수 있는 사용자 행위는 누가·언제·무엇을(대상과 내용 요약)·어디서(접속 IP, 기기) 했는지 기록하고, 기록은 고칠 수 없게 보관한다.  
   **판단 근거** 행위 기록이 없거나 고칠 수 있으면 부인(Repudiation)에 반박할 근거가 없다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.1·16.3.3·16.4.2)
-- [ ] **[필수]** 남기지 말 것: 비밀번호, 토큰, 세션 ID, API 키, 카드번호, 주민번호, 요청 본문·쿼리·폼 파라미터 전체. 파라미터가 필요하면 필요한 값만 골라 남기거나 마스킹한다.  
-  **판단 근거** 로그 검색 권한이 계정 접근 권한으로 변할 수 있다. 파라미터를 통째로 남기면 개인정보가 로그에 쌓인다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.5)
+- [ ] **[필수]** 남기지 말 것(로그, 오류 메시지, 오류 추적·분석 도구 모두): 비밀번호, 토큰, 세션 ID, API 키, 카드번호, 주민번호, 요청 본문·쿼리·폼 파라미터 전체. 파라미터가 필요하면 필요한 값만 골라 남기거나 마스킹한다.  
+  **판단 근거** 로그 검색 권한이 계정 접근 권한으로 변할 수 있다. 파라미터를 통째로 남기면 개인정보가 로그에 쌓인다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (16.2.5)
 - [ ] **[권장]** 로그에 요청 ID를 넣어 추적할 수 있게 한다.  
   **판단 근거** 분산 호출의 원인 추적 시간을 줄인다. 기존 추적 ID를 활용할 수 있다. · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [ ] **[필수]** 로그별 개인정보 포함 여부와 법정 보존 기간을 확인하고 만료 시 삭제한다.  
@@ -493,6 +495,8 @@ X-Frame-Options: DENY
 ### 공통
 - [ ] **[필수]** 운영 환경에서 디버그 모드·개발용 우회 설정이 꺼져 있다 (`NODE_ENV=production`, 개발용 환경변수 확인). 아이디만으로 로그인·테스트 계정 전환 같은 개발용 로그인은 화면에서 숨기는 것으로 끝내지 말고, 운영 프로필이면 설정값과 관계없이 **서버가** 거부하는지 확인한다. 요청값이 특정 문자열(`TEST`, `INVALID`)이면 다르게 처리하는 테스트용 분기와 테스트 데이터를 넣는 초기화 코드도 운영 빌드에 남기지 않는다.  
   **판단 근거** 개발용 기능이 인증을 생략하거나 내부 정보를 표시할 수 있고, 운영 설정 실수 하나로 다른 사람으로 로그인할 수 있게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.2·15.2.3)
+- [ ] **[필수]** API 문서(Swagger UI, OpenAPI 명세)와 모니터링 엔드포인트(actuator 등)는 운영에서 끄거나 인증 뒤에 둔다. 켜고 끄는 설정은 그 용도의 설정값으로 명시하고, 다른 기능의 설정에 묶지 않는다.  
+  **판단 근거** 문서는 공격자에게 모든 API와 파라미터 목록을 준다. 다른 설정에 묶어 두면 그 설정을 바꿀 때 문서가 함께 켜진다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.4.5)
 - [ ] **[필수]** 앱과 컨테이너는 기본적으로 비특권 계정으로 실행한다.  
   **판단 근거** 앱의 결함이 시스템 전체 권한으로 확대될 수 있다. · [Docker_Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
 - [ ] **[권장]** 보안에 영향을 주는 설정은 안전한 값을 기본으로 두고 설정별로 뜻과 위험을 문서화한다. 위험한 값(허용 출처 `*`, 인증서 검증 끄기, 인증 우회)은 운영에서 시작을 거부하거나 경고를 남긴다.  

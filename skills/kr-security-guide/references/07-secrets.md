@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.10.md` §7 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.11.md` §7 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 7. 비밀값 관리
 
@@ -14,9 +14,7 @@
   **판단 근거** 배포된 파일은 누구나 내려받을 수 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 - [ ] **[권장]** 커밋 전 비밀값 검사 도구: gitleaks, trufflehog, GitHub Secret Scanning.  
   **판단 근거** 사람의 누락을 줄인다. 동일한 검사를 CI에서 수행할 수도 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 개발·스테이징·운영 키를 분리하고, 권한 범위를 최소로 한다.  
-  **판단 근거** 개발 환경 침해가 운영 데이터 유출로 이어진다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+- [ ] **[필수]** 개발·스테이징·운영 키를 분리하고, 권한 범위를 최소로 한다. 클라우드 키는 서비스(저장소)마다 따로 발급하고 여러 서비스가 같은 키를 쓰지 않는다.  
+  **판단 근거** 개발 환경 침해가 운영 데이터 유출로 이어진다. 키를 공유하면 한 곳의 유출이 모든 서비스로 번지고, 폐기할 때 모든 서비스가 함께 멈춘다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (13.3.2)
 - [ ] **[권장]** 키를 주기적으로 교체할 수 있게 만든다 (여러 키를 동시에 받아 주는 구조).  
   **판단 근거** 교체 중 중단을 줄인다. 유출 키는 유예 없이 폐기한다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 로그·오류 메시지·분석 도구에 비밀값이 찍히지 않는지 확인한다.  
-  **판단 근거** 모니터링 시스템의 조회자가 운영 권한을 얻을 수 있다. · [Secrets_Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)

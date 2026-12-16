@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.10.md` §4 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.11.md` §4 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 4. 인증 (로그인)
 
@@ -14,7 +14,7 @@
   **판단 근거** 응답 차이가 회원 명단을 드러낼 수 있다. · [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [ ] **[필수]** NIST 기준을 채택할 때 단일 인증은 최소 15자, 항상 MFA와 함께 쓸 때만 최소 8자까지 허용한다. 유출·흔한 비밀번호를 거부하고 침해 근거 없이 주기적 변경을 강제하지 않는다.  
   **판단 근거** 단일 인증은 비밀번호 유출·추측을 보완할 독립 요소가 없다. · [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html)
-- [ ] **[필수]** 운영 관리자와 클라우드 특권 계정은 MFA를 강제한다. 피싱 방지형 패스키나 보안 키를 우선하고 복구 경로도 보호한다.  
+- [ ] **[필수]** 운영 관리자 계정은 MFA를 강제한다(클라우드 특권 계정은 §15). 피싱 방지형 패스키나 보안 키를 우선하고 복구 경로도 보호한다.  
   **판단 근거** 관리자 계정 하나로 전체 데이터에 접근할 수 있다. · [NIST](https://pages.nist.gov/800-63-4/sp800-63b.html)
 - [ ] **[필수]** OIDC는 서명·발급자·대상·만료를 검증하고 (iss, sub)로 식별한다. 기존 계정 연결 전 재인증한다. 코드 흐름은 PKCE를 사용하고 요청에 결합한 state와 사용한 nonce를 확인한다.  
   **판단 근거** 같은 이메일이 재할당되거나 여러 발급자에서 쓰일 수 있다. · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)

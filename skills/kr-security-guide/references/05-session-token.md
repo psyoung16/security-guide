@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.10.md` §5 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.11.md` §5 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 5. 세션과 토큰
 
@@ -10,7 +10,7 @@
   **판단 근거** 브라우저에서만 지우면 복제한 세션이 남는다. · [Session_Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 - [ ] **[필수]** 세션·토큰에 만료가 있다 (유휴 만료 + 절대 만료).  
   **판단 근거** 방치된 기기와 장기간 재사용되는 자격증명의 노출 기간을 제한한다. · [Session_Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
-- [ ] **[필수]** 세션·액세스 토큰은 URL에 넣지 않는다. 일회성 복구 링크는 짧게 만료하고 로그에서 제외하며 교환 후 깨끗한 URL로 이동한다.  
+- [ ] **[필수]** 세션·액세스 토큰은 URL에 넣지 않는다. 링크로 보내는 일회성 토큰(§4)은 로그에서 제외하고, 교환 후 깨끗한 URL로 이동한다.  
   **판단 근거** URL은 방문 기록과 중간 로그에 남는다. · [Session_Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 ### JWT를 사용할 때
 - [ ] **[필수]** 허용한 알고리즘과 신뢰 키로 서명을 검증하고 실패하면 거부한다.  
