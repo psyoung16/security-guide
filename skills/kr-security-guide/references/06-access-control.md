@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.12.md` §6 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.13.md` §6 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 6. 권한 (접근 제어)
 
@@ -12,6 +12,8 @@
   **판단 근거** 클라이언트가 보내는 값은 누구나 똑같이 보낼 수 있다. 특정 값을 넣으면 로그인한 것으로 처리하면, 공개하려던 읽기 기능을 넘어 그 역할로 부를 수 있는 모든 기능이 열린다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.3.1)
 - [ ] **[필수]** 다른 서버가 사용자를 대신해 호출하는 API(헤더에 사용자 이메일·ID를 넣어 보내는 방식)는 호출한 서버를 먼저 인증한 뒤에만 그 값을 받는다. 서버마다 따로 발급한 자격증명을 쓰고, 서버별로 대신할 수 있는 사용자와 작업 범위를 정한다. 권한은 호출한 서버가 아니라 그 사용자의 권한으로 판단한다.  
   **판단 근거** 호출 서버를 확인하지 않으면 사용자 식별자를 아는 누구나 그 사용자로 동작할 수 있다. 호출 서버의 권한으로 판단하면 그 서버가 대신하는 모든 사용자가 같은 권한을 갖게 된다. · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.3.3·13.2.1)
+- [ ] **[필수]** 내부망·사설 IP·VPN에서 온 요청이라는 이유로 인증을 생략하지 않는다. 관리 API, 모니터링 엔드포인트(Spring Actuator 등), 내부 서비스 API도 호출자를 인증하고 권한을 확인한다. 접속 IP 허용 목록은 인증 위에 한 겹 더하는 장치로만 쓴다.  
+  **판단 근거** 내부망은 피싱된 직원 PC, 뚫린 VPN·방화벽 장비, 외부에 열린 서버 하나로 들어올 수 있고, SSRF가 있으면 우리 서버가 대신 내부로 요청을 보낸다. 들어온 뒤에는 인증 없는 관리 기능이 바로 다음 발판이 된다. 경계 장비의 인증 우회 취약점은 실제 악용 목록에 꾸준히 오른다. 접속 IP는 헤더 위조(§15)나 내부 서버 경유로 맞출 수 있다. · [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) (2.1 원칙 2, 2.2 가정 1) · [Microservices_Security](https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html) (Service-level authorization) · [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 - [ ] **[필수]** ID만 바꿔서 남의 데이터를 보는 공격(IDOR)을 막는다. 헤더나 경로의 조직·고객사·사이트 ID는 요청 범위를 나타낸다. 보호된 데이터를 읽거나 쓸 때 요청자의 조직·역할과 대상 객체의 범위를 함께 확인한다. 예를 들어 내보내기 API와 예약 작업 모두 같은 인가 정책으로 조회 범위를 제한한다.  
   **판단 근거** 식별자는 소유권을 증명하지 않는다. 범위를 고르는 값만 바꿔 다른 조직의 데이터를 조회하거나 작업을 실행할 수 있고, 가입이 열린 서비스에서는 아무 계정이나 공격에 쓸 수 있다. · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [ASVS](https://owasp.org/www-project-application-security-verification-standard/) (8.4.1)
   ```js

@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.12.md` §5 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.13.md` §5 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 5. 세션과 토큰
 

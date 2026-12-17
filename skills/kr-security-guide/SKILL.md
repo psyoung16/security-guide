@@ -49,7 +49,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 ## 섹션 지도
 
 <!-- sections:start (scripts/split.py가 갱신) -->
-기준 원본: security-handbook-v1.12.md (v1.12, 2026-12-16 검토)
+기준 원본: security-handbook-v1.13.md (v1.13, 2026-12-17 검토)
 
 | 섹션 | 파일 | 언제 읽나 | 체크 항목 |
 |---|---|---|---|
@@ -58,7 +58,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 | §3 입력 검증과 인젝션 | `references/03-input-injection.md` | 폼·API 입력, DB 쿼리, 외부 URL 요청, 셸 명령 | 5 |
 | §4 인증 (로그인) | `references/04-authentication.md` | 로그인, 비밀번호, 소셜 로그인, 2단계 인증 | 12 |
 | §5 세션과 토큰 | `references/05-session-token.md` | 쿠키, 세션, JWT, 토큰 저장 | 12 |
-| §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 13 |
+| §6 권한 (접근 제어) | `references/06-access-control.md` | 남의 데이터 접근 차단(IDOR), 관리자 기능, 권한 | 14 |
 | §7 비밀값 관리 | `references/07-secrets.md` | API 키, .env, 비밀값 유출 | 8 |
 | §8 개인정보 보호 | `references/08-privacy-kr.md` | 개인정보 수집·저장·마스킹·외부 전송·파기 (국내법) | 16 |
 | §9 암호화 | `references/09-cryptography.md` | 해시, 암호화, 랜덤 토큰 | 4 |
@@ -69,7 +69,7 @@ description: 대한민국 서비스용 웹·API·AI 보안 개발 가이드. 개
 | §14 의존성과 공급망 | `references/14-supply-chain.md` | 패키지 추가, 취약점 검사, CI | 11 |
 | §15 인프라·배포 (Cloudflare 등) | `references/15-infra-deploy.md` | 배포, 프록시·CDN(Cloudflare), 서버 설정 | 18 |
 | §16 자동화 공격, AI 크롤러, LLM과 개발 에이전트 | `references/16-ai-automation.md` | 봇·AI 크롤러, 서비스 속 LLM·RAG, 코딩 에이전트·MCP, OWASP LLM/에이전트 2026 | 36 |
-| §17 배포 전 체크리스트 | `references/17-predeploy-checklist.md` | 배포 전 점검 (전체 확인표) | 30 |
+| §17 배포 전 체크리스트 | `references/17-predeploy-checklist.md` | 배포 전 점검 (전체 확인표) | 31 |
 | §18 사고 대응 | `references/18-incident-response-kr.md` | 보안 사고·개인정보 유출 대응과 신고 (국내 기준) | — |
 | §19 표준 버전과 웹·API 위험별 검증표 | `references/19-standards-owasp-web-api.md` | 기준 표준 버전·다음 확인일, OWASP 웹 2025·API 2023 위험별 검증표 | — |
 | §20 참고 자료 | `references/20-references.md` | 출처 링크 | — |

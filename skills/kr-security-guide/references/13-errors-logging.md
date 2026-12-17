@@ -1,4 +1,4 @@
-> 원본: `security-handbook-v1.12.md` §13 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
+> 원본: `security-handbook-v1.13.md` §13 · 자동 생성 (`scripts/split.py`) — 직접 고치지 말 것
 
 ## 13. 오류 처리와 로깅
 
